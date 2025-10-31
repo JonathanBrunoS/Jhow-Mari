@@ -278,10 +278,18 @@
         }
 
         /* Tabelas */
+        /* NOVO: Wrapper da Tabela para rolagem mobile */
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 20px;
+            border-radius: 4px; /* Opcional: para acabamento */
+        }
+        
         .table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            /* margin-top: 20px;  REMOVIDO DAQUI e movido para .table-wrapper */
         }
 
         .table thead {
@@ -376,8 +384,11 @@
                 padding: 15px;
             }
 
+            /* Ajustes na tabela para mobile */
             .table {
                 font-size: 12px;
+                /* Garante que a tabela tenha pelo menos uma largura mínima para justificar a rolagem */
+                min-width: 600px; 
             }
 
             .table th,
@@ -611,8 +622,9 @@
 
         <div id="visao-geral" class="tab-content active">
             <h2>Resumo do Mês e Período</h2>
-            <div style="margin-top: 20px;">
-                <h3>Receitas</h3>
+            
+            <h3 style="margin-top: 20px;">Receitas</h3>
+            <div class="table-wrapper">
                 <table class="table">
                     <thead>
                         <tr>
@@ -628,8 +640,10 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
 
-                <h3 style="margin-top: 30px;">Despesas</h3>
+            <h3 style="margin-top: 30px;">Despesas</h3>
+            <div class="table-wrapper">
                 <table class="table">
                     <thead>
                         <tr>
@@ -684,21 +698,23 @@
             </div>
 
             <h3>Receitas do Período</h3>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Descrição</th>
-                        <th>Valor</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaReceitas">
-                    <tr>
-                        <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaReceitas">
+                        <tr>
+                            <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div id="despesas" class="tab-content">
@@ -759,23 +775,25 @@
             </div>
 
             <h3>Despesas do Período</h3>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Descrição</th>
-                        <th>Categoria</th>
-                        <th>Valor</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaDespesas">
-                    <tr>
-                        <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-wrapper">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaDespesas">
+                        <tr>
+                            <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -1062,7 +1080,7 @@
                     despesas.push({ id: doc.id, ...doc.data() });
                 });
                 atualizarTela();
-            } catch (error) {
+            } catch (error)
                 console.error("Erro ao carregar despesas:", error);
                 atualizarStatusSync(false);
             }
