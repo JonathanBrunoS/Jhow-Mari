@@ -538,12 +538,15 @@
     </style>
 </head>
 <body>
+    <!-- Header -->
     <div class="header">
         <h1>Jhow & Mari - Controle Financeiro</h1>
         <p>Gerencie suas finanças de forma simples e eficiente</p>
     </div>
 
+    <!-- Container Principal -->
     <div class="container">
+        <!-- Seletores de Mês e Período -->
         <div class="context-selector">
             <div class="selector-group">
                 <label for="monthSelect">Selecione o Mês:</label>
@@ -560,6 +563,7 @@
                     <option value="2025-10">Outubro 2025</option>
                     <option value="2025-11">Novembro 2025</option>
                     <option value="2025-12">Dezembro 2025</option>
+                    <!-- Meses de 2026 Adicionados -->
                     <option value="2026-01">Janeiro 2026</option>
                     <option value="2026-02">Fevereiro 2026</option>
                     <option value="2026-03">Março 2026</option>
@@ -572,6 +576,7 @@
                     <option value="2026-10">Outubro 2026</option>
                     <option value="2026-11">Novembro 2026</option>
                     <option value="2026-12">Dezembro 2026</option>
+                    <!-- Meses de 2024 -->
                     <option value="2024-01">Janeiro 2024</option>
                     <option value="2024-02">Fevereiro 2024</option>
                     <option value="2024-03">Março 2024</option>
@@ -595,8 +600,10 @@
             </div>
         </div>
 
+        <!-- Alerta -->
         <div id="alert" class="alert"></div>
 
+        <!-- Dashboard -->
         <div class="dashboard">
             <div class="card receitas">
                 <h3>Total de Receitas</h3>
@@ -612,12 +619,16 @@
             </div>
         </div>
 
+        <!-- Abas -->
         <div class="tabs">
             <button class="tab-button active" data-tab="visao-geral">Visão Geral</button>
             <button class="tab-button" data-tab="receitas">Receitas</button>
             <button class="tab-button" data-tab="despesas">Despesas</button>
         </div>
 
+        <!-- Conteúdo das Abas -->
+
+        <!-- Aba: Visão Geral -->
         <div id="visao-geral" class="tab-content active">
             <h2>Resumo do Mês e Período</h2>
             
@@ -662,6 +673,7 @@
             </div>
         </div>
 
+        <!-- Aba: Receitas -->
         <div id="receitas" class="tab-content">
             <h2>Gerenciar Receitas</h2>
             
@@ -715,6 +727,7 @@
             </div>
         </div>
 
+        <!-- Aba: Despesas -->
         <div id="despesas" class="tab-content">
             <h2>Gerenciar Despesas</h2>
             
@@ -795,8 +808,10 @@
         </div>
     </div>
 
+    <!-- Status de Sincronização -->
     <div id="syncStatus" class="sync-status">✓ Sincronizado</div>
 
+    <!-- Modal de Edição -->
     <div id="editModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -813,6 +828,7 @@
         </div>
     </div>
 
+    <!-- Firebase SDK -->
     <script type="module">
         // Import Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
@@ -821,6 +837,7 @@
 
         // Configuração Firebase
         const firebaseConfig = {
+            // Suas chaves do Firebase permanecem aqui
             apiKey: "AIzaSyCHXLScQdDJWtOB9yhb0pIAAcuHN3NhugY",
             authDomain: "controlgastos-e3e8a.firebaseapp.com",
             projectId: "controlgastos-e3e8a",
@@ -843,7 +860,7 @@
         let receitas = [];
         let despesas = [];
         let currentMonth = new Date().toISOString().slice(0, 7);
-        let currentPeriodo = 'dia05'; // Novo: Define 'dia05' como padrão
+        let currentPeriodo = 'dia05'; // Define 'dia05' como padrão
         let editingItem = null;
         let editingType = null;
 
@@ -900,9 +917,22 @@
 
         // ==================== FUNÇÕES DE CÁLCULO ====================
         function calcularTotais() {
-            // Modificado: Filtra por mês E período
-            const receitasDoPeriodo = receitas.filter(r => r.mes === currentMonth && r.periodo === currentPeriodo);
-            const despesasDoPeriodo = despesas.filter(d => d.mes === currentMonth && d.periodo === currentPeriodo);
+            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
+            const receitasDoPeriodo = receitas.filter(r => {
+                const mesMatch = r.mes === currentMonth;
+                const periodoMatch = (currentPeriodo === 'dia05') 
+                                   ? (r.periodo === 'dia05' || !r.periodo) // Dados 'dia05' E dados antigos (sem período)
+                                   : (r.periodo === 'dia20'); // Apenas dados 'dia20'
+                return mesMatch && periodoMatch;
+            });
+
+            const despesasDoPeriodo = despesas.filter(d => {
+                const mesMatch = d.mes === currentMonth;
+                const periodoMatch = (currentPeriodo === 'dia05') 
+                                   ? (d.periodo === 'dia05' || !d.periodo) // Dados 'dia05' E dados antigos (sem período)
+                                   : (d.periodo === 'dia20'); // Apenas dados 'dia20'
+                return mesMatch && periodoMatch;
+            });
 
             const totalReceitas = receitasDoPeriodo.reduce((acc, r) => acc + parseFloat(r.valor), 0);
             const totalDespesas = despesasDoPeriodo.reduce((acc, d) => acc + parseFloat(d.valor), 0);
@@ -922,8 +952,15 @@
 
         // ==================== FUNÇÕES DE RENDERIZAÇÃO ====================
         function renderizarReceitas() {
-            // Modificado: Filtra por mês E período
-            const receitasDoPeriodo = receitas.filter(r => r.mes === currentMonth && r.periodo === currentPeriodo);
+            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
+            const receitasDoPeriodo = receitas.filter(r => {
+                const mesMatch = r.mes === currentMonth;
+                const periodoMatch = (currentPeriodo === 'dia05') 
+                                   ? (r.periodo === 'dia05' || !r.periodo) 
+                                   : (r.periodo === 'dia20');
+                return mesMatch && periodoMatch;
+            });
+
             const tbody = document.getElementById('tabelaReceitas');
             const tbodyGeral = document.getElementById('tabelaReceitasGeral');
 
@@ -954,8 +991,15 @@
         }
 
         function renderizarDespesas() {
-            // Modificado: Filtra por mês E período
-            const despesasDoPeriodo = despesas.filter(d => d.mes === currentMonth && d.periodo === currentPeriodo);
+            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
+            const despesasDoPeriodo = despesas.filter(d => {
+                const mesMatch = d.mes === currentMonth;
+                const periodoMatch = (currentPeriodo === 'dia05') 
+                                   ? (d.periodo === 'dia05' || !d.periodo) 
+                                   : (d.periodo === 'dia20');
+                return mesMatch && periodoMatch;
+            });
+            
             const tbody = document.getElementById('tabelaDespesas');
             const tbodyGeral = document.getElementById('tabelaDespesasGeral');
 
@@ -1070,8 +1114,8 @@
             }
         }
 
-        // ***** CORREÇÃO APLICADA AQUI *****
-        // Eu havia esquecido o '{' depois de 'catch (error)'
+        // ***** CORREÇÃO 1 APLICADA AQUI *****
+        // A chave { foi adicionada após o catch(error)
         async function carregarDespesas() {
             try {
                 const querySnapshot = await getDocs(collection(db, "despesas"));
@@ -1080,7 +1124,7 @@
                     despesas.push({ id: doc.id, ...doc.data() });
                 });
                 atualizarTela();
-            } catch (error) { // A CHAVE FALTANTE FOI ADICIONADA AQUI
+            } catch (error) { // <-- CHAVE ADICIONADA
                 console.error("Erro ao carregar despesas:", error);
                 atualizarStatusSync(false);
             }
@@ -1125,6 +1169,7 @@
             editingItem = receita;
             editingType = 'receita';
 
+            // ATUALIZADO: Lida com dados antigos (sem período)
             const conteudo = `
                 <div class="form-group">
                     <label for="editReceitaData">Data</label>
@@ -1141,7 +1186,7 @@
                 <div class="form-group">
                     <label for="editReceitaPeriodo">Período</label>
                     <select id="editReceitaPeriodo" required>
-                        <option value="dia05" ${receita.periodo === 'dia05' ? 'selected' : ''}>Dia 05 (Pagamento)</option>
+                        <option value="dia05" ${(!receita.periodo || receita.periodo === 'dia05') ? 'selected' : ''}>Dia 05 (Pagamento)</option>
                         <option value="dia20" ${receita.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
                     </select>
                 </div>
@@ -1163,6 +1208,7 @@
             editingItem = despesa;
             editingType = 'despesa';
 
+            // ATUALIZADO: Lida com dados antigos (sem período)
             const conteudo = `
                 <div class="form-group">
                     <label for="editDespesaData">Data</label>
@@ -1200,7 +1246,7 @@
                 <div class="form-group">
                     <label for="editDespesaPeriodo">Período</label>
                     <select id="editDespesaPeriodo" required>
-                        <option value="dia05" ${despesa.periodo === 'dia05' ? 'selected' : ''}>Dia 05 (Pagamento)</option>
+                        <option value="dia05" ${(!despesa.periodo || despesa.periodo === 'dia05') ? 'selected' : ''}>Dia 05 (Pagamento)</option>
                         <option value="dia20" ${despesa.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
                     </select>
                 </div>
@@ -1270,7 +1316,9 @@
             };
 
             adicionarDespesa(novaDespesa);
-            document.getElementById('formDespesa').reset();.
+            // ***** CORREÇÃO 2 APLICADA AQUI *****
+            // O ponto final extra foi removido
+            document.getElementById('formDespesa').reset();
             document.getElementById('despesaData').valueAsDate = new Date();
             document.getElementById('despesaPeriodo').value = currentPeriodo;
         });
