@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jhow & Mari - Controle Financeiro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2ecc71;
+            --secondary-color: #3498db;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-bg: #1a1a1a;
+            --light-bg: #f5f5f5;
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+            --border-color: #bdc3c7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Seletores de Contexto */
+        .context-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .selector-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .context-selector label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        .context-selector select {
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        .context-selector select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .card.receitas .value {
+            color: var(--primary-color);
+        }
+
+        .card.despesas .value {
+            color: var(--danger-color);
+        }
+
+        .card.saldo .value {
+            color: var(--secondary-color);
+        }
+
+        /* Abas */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            background: white;
+            padding: 0 20px;
+            border-radius: 8px 8px 0 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-button:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Conteúdo das Abas */
+        .tab-content {
+            background: white;
+            padding: 20px;
+            border-radius: 0 8px 8px 8px;
+            display: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Formulário */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-edit {
+            background-color: var(--warning-color);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-edit:hover {
+            background-color: #e67e22;
+        }
+
+        /* Tabelas */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table thead {
+            background-color: var(--light-bg);
+        }
+
+        .table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .table .value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .table .value.negative {
+            color: var(--danger-color);
+        }
+
+        .table .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .table .status.paid {
+            background-color: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .table .status.pending {
+            background-color: #fdeaa8;
+            color: #f39c12;
+        }
+
+        .table .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Mensagem Vazia */
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-message p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .context-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                padding: 0 10px;
+            }
+
+            .tab-button {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+
+            .tab-content {
+                padding: 15px;
+            }
+
+            .table {
+                font-size: 12px;
+            }
+
+            .table th,
+            .table td {
+                padding: 8px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                padding: 10px 15px;
+                font-size: 12px;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--primary-color);
+        }
+
+        .spinner {
+            border: 4px solid var(--light-bg);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        /* Alerta */
+        .alert {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert.success {
+            background-color: #d5f4e6;
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .alert.error {
+            background-color: #fadbd8;
+            color: #c0392b;
+            border-left: 4px solid #c0392b;
+        }
+
+        .alert.warning {
+            background-color: #fdeaa8;
+            color: #f39c12;
+            border-left: 4px solid #f39c12;
+        }
+
+        .sync-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            font-size: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .sync-status.offline {
+            background-color: var(--warning-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Jhow & Mari - Controle Financeiro</h1>
+        <p>Gerencie suas finanças de forma simples e eficiente</p>
+    </div>
+
+    <div class="container">
+        <div class="context-selector">
+            <div class="selector-group">
+                <label for="monthSelect">Selecione o Mês:</label>
+                <select id="monthSelect">
+                    <option value="2025-01">Janeiro 2025</option>
+                    <option value="2025-02">Fevereiro 2025</option>
+                    <option value="2025-03">Março 2025</option>
+                    <option value="2025-04">Abril 2025</option>
+                    <option value="2025-05">Maio 2025</option>
+                    <option value="2025-06">Junho 2025</option>
+                    <option value="2025-07">Julho 2025</option>
+                    <option value="2025-08">Agosto 2025</option>
+                    <option value="2025-09">Setembro 2025</option>
+                    <option value="2025-10">Outubro 2025</option>
+                    <option value="2025-11">Novembro 2025</option>
+                    <option value="2025-12">Dezembro 2025</option>
+                    <option value="2026-01">Janeiro 2026</option>
+                    <option value="2026-02">Fevereiro 2026</option>
+                    <option value="2026-03">Março 2026</option>
+                    <option value="2026-04">Abril 2026</option>
+                    <option value="2026-05">Maio 2026</option>
+                    <option value="2026-06">Junho 2026</option>
+                    <option value="2026-07">Julho 2026</option>
+                    <option value="2026-08">Agosto 2026</option>
+                    <option value="2026-09">Setembro 2026</option>
+                    <option value="2026-10">Outubro 2026</option>
+                    <option value="2026-11">Novembro 2026</option>
+                    <option value="2026-12">Dezembro 2026</option>
+                    <option value="2024-01">Janeiro 2024</option>
+                    <option value="2024-02">Fevereiro 2024</option>
+                    <option value="2024-03">Março 2024</option>
+                    <option value="2024-04">Abril 2024</option>
+                    <option value="2024-05">Maio 2024</option>
+                    <option value="2024-06">Junho 2024</option>
+                    <option value="2024-07">Julho 2024</option>
+                    <option value="2024-08">Agosto 2024</option>
+                    <option value="2024-09">Setembro 2024</option>
+                    <option value="2024-10">Outubro 2024</option>
+                    <option value="2024-11">Novembro 2024</option>
+                    <option value="2024-12">Dezembro 2024</option>
+                </select>
+            </div>
+            <div class="selector-group">
+                <label for="periodoSelect">Selecione o Período:</label>
+                <select id="periodoSelect">
+                    <option value="dia05">Dia 05 (Pagamento)</option>
+                    <option value="dia20">Dia 20 (Vale)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="dashboard">
+            <div class="card receitas">
+                <h3>Total de Receitas</h3>
+                <div class="value" id="totalReceitas">R$ 0,00</div>
+            </div>
+            <div class="card despesas">
+                <h3>Total de Despesas</h3>
+                <div class="value" id="totalDespesas">R$ 0,00</div>
+            </div>
+            <div class="card saldo">
+                <h3>Saldo Disponível</h3>
+                <div class="value" id="saldoDisponivel">R$ 0,00</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" data-tab="visao-geral">Visão Geral</button>
+            <button class="tab-button" data-tab="receitas">Receitas</button>
+            <button class="tab-button" data-tab="despesas">Despesas</button>
+        </div>
+
+        <div id="visao-geral" class="tab-content active">
+            <h2>Resumo do Mês e Período</h2>
+            <div style="margin-top: 20px;">
+                <h3>Receitas</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaReceitasGeral">
+                        <tr>
+                            <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">Despesas</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaDespesasGeral">
+                        <tr>
+                            <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="receitas" class="tab-content">
+            <h2>Gerenciar Receitas</h2>
+            
+            <div style="background-color: var(--light-bg); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3>Adicionar Nova Receita</h3>
+                <form id="formReceita" style="margin-top: 15px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receitaData">Data</label>
+                            <input type="date" id="receitaData" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receitaValor">Valor (R$)</label>
+                            <input type="number" id="receitaValor" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="receitaDescricao">Descrição</label>
+                            <input type="text" id="receitaDescricao" placeholder="Ex: Salário, Venda, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receitaPeriodo">Período</label>
+                            <select id="receitaPeriodo" required>
+                                <option value="dia05">Dia 05 (Pagamento)</option>
+                                <option value="dia20">Dia 20 (Vale)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar Receita</button>
+                </form>
+            </div>
+
+            <h3>Receitas do Período</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaReceitas">
+                    <tr>
+                        <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="despesas" class="tab-content">
+            <h2>Gerenciar Despesas</h2>
+            
+            <div style="background-color: var(--light-bg); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3>Adicionar Nova Despesa</h3>
+                <form id="formDespesa" style="margin-top: 15px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="despesaData">Data</label>
+                            <input type="date" id="despesaData" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="despesaValor">Valor (R$)</label>
+                            <input type="number" id="despesaValor" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="despesaCategoria">Categoria</label>
+                            <select id="despesaCategoria" required>
+                                <option value="">Selecione uma categoria</option>
+                                <option value="FESTAS">FESTAS</option>
+                                <option value="IFOOD">IFOOD</option>
+                                <option value="LUZ">LUZ</option>
+                                <option value="AGUA">AGUA</option>
+                                <option value="NET">NET</option>
+                                <option value="ALUGUEL">ALUGUEL</option>
+                                <option value="MERCADO">MERCADO</option>
+                                <option value="IMPREVISTO">IMPREVISTO</option>
+                                <option value="GASTOS FIXO">GASTOS FIXO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="despesaStatus">Status</label>
+                            <select id="despesaStatus" required>
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                         <div class="form-group">
+                            <label for="despesaDescricao">Descrição</label>
+                            <input type="text" id="despesaDescricao" placeholder="Ex: Aluguel, Compras no mercado, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="despesaPeriodo">Período</label>
+                            <select id="despesaPeriodo" required>
+                                <option value="dia05">Dia 05 (Pagamento)</option>
+                                <option value="dia20">Dia 20 (Vale)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar Despesa</button>
+                </form>
+            </div>
+
+            <h3>Despesas do Período</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaDespesas">
+                    <tr>
+                        <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="syncStatus" class="sync-status">✓ Sincronizado</div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="editModalTitle">Editar</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div id="editFormContent"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+        // Configuração Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCHXLScQdDJWtOB9yhb0pIAAcuHN3NhugY",
+            authDomain: "controlgastos-e3e8a.firebaseapp.com",
+            projectId: "controlgastos-e3e8a",
+            storageBucket: "controlgastos-e3e8a.firebasestorage.app",
+            messagingSenderId: "772667398733",
+            appId: "1:772667398733:web:179084a3a55d71e97e9a04"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Autenticação anônima
+        signInAnonymously(auth).catch((error) => {
+            console.error("Erro na autenticação:", error);
+        });
+
+        // ==================== VARIÁVEIS GLOBAIS ====================
+        let receitas = [];
+        let despesas = [];
+        let currentMonth = new Date().toISOString().slice(0, 7);
+        let currentPeriodo = 'dia05'; // Novo: Define 'dia05' como padrão
+        let editingItem = null;
+        let editingType = null;
+
+        // ==================== FUNÇÕES UTILITÁRIAS ====================
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+
+        function formatarDataBR(dataString) {
+            const [ano, mes, dia] = dataString.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        function obterDataAtual() {
+            const hoje = new Date();
+            return hoje.toISOString().split('T')[0];
+        }
+
+        function mostrarAlerta(mensagem, tipo = 'success') {
+            const alertElement = document.getElementById('alert');
+            alertElement.textContent = mensagem;
+            alertElement.className = `alert active ${tipo}`;
+            setTimeout(() => {
+                alertElement.classList.remove('active');
+            }, 3000);
+        }
+
+        function atualizarStatusSync(online = true) {
+            const syncStatus = document.getElementById('syncStatus');
+            if (online) {
+                syncStatus.textContent = '✓ Sincronizado';
+                syncStatus.classList.remove('offline');
+            } else {
+                syncStatus.textContent = '⚠ Offline';
+                syncStatus.classList.add('offline');
+            }
+        }
+
+        // ==================== FUNÇÕES DE MODAL ====================
+        window.abrirModal = function(titulo, conteudo) {
+            document.getElementById('editModalTitle').textContent = titulo;
+            document.getElementById('editFormContent').innerHTML = conteudo;
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        window.closeModal = function() {
+            document.getElementById('editModal').classList.remove('active');
+            editingItem = null;
+            editingType = null;
+        };
+
+        // ==================== FUNÇÕES DE CÁLCULO ====================
+        function calcularTotais() {
+            // Modificado: Filtra por mês E período
+            const receitasDoPeriodo = receitas.filter(r => r.mes === currentMonth && r.periodo === currentPeriodo);
+            const despesasDoPeriodo = despesas.filter(d => d.mes === currentMonth && d.periodo === currentPeriodo);
+
+            const totalReceitas = receitasDoPeriodo.reduce((acc, r) => acc + parseFloat(r.valor), 0);
+            const totalDespesas = despesasDoPeriodo.reduce((acc, d) => acc + parseFloat(d.valor), 0);
+            const saldo = totalReceitas - totalDespesas;
+
+            document.getElementById('totalReceitas').textContent = formatarMoeda(totalReceitas);
+            document.getElementById('totalDespesas').textContent = formatarMoeda(totalDespesas);
+            document.getElementById('saldoDisponivel').textContent = formatarMoeda(saldo);
+
+            const saldoElement = document.getElementById('saldoDisponivel');
+            if (saldo < 0) {
+                saldoElement.style.color = 'var(--danger-color)';
+            } else {
+                saldoElement.style.color = 'var(--secondary-color)';
+            }
+        }
+
+        // ==================== FUNÇÕES DE RENDERIZAÇÃO ====================
+        function renderizarReceitas() {
+            // Modificado: Filtra por mês E período
+            const receitasDoPeriodo = receitas.filter(r => r.mes === currentMonth && r.periodo === currentPeriodo);
+            const tbody = document.getElementById('tabelaReceitas');
+            const tbodyGeral = document.getElementById('tabelaReceitasGeral');
+
+            if (receitasDoPeriodo.length === 0) {
+                const msg = '<tr><td colspan="4" class="empty-message">Nenhuma receita registrada para este período</td></tr>';
+                tbody.innerHTML = msg;
+                tbodyGeral.innerHTML = msg;
+                return;
+            }
+
+            let html = '';
+            receitasDoPeriodo.forEach(receita => {
+                html += `
+                    <tr>
+                        <td>${formatarDataBR(receita.data)}</td>
+                        <td>${receita.descricao}</td>
+                        <td class="value">${formatarMoeda(receita.valor)}</td>
+                        <td class="actions">
+                            <button class="btn btn-edit" onclick="abrirEditarReceita('${receita.id}')">Editar</button>
+                            <button class="btn btn-danger" onclick="deletarReceita('${receita.id}')">Deletar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            tbodyGeral.innerHTML = html;
+        }
+
+        function renderizarDespesas() {
+            // Modificado: Filtra por mês E período
+            const despesasDoPeriodo = despesas.filter(d => d.mes === currentMonth && d.periodo === currentPeriodo);
+            const tbody = document.getElementById('tabelaDespesas');
+            const tbodyGeral = document.getElementById('tabelaDespesasGeral');
+
+            if (despesasDoPeriodo.length === 0) {
+                const msg = '<tr><td colspan="6" class="empty-message">Nenhuma despesa registrada para este período</td></tr>';
+                tbody.innerHTML = msg;
+                tbodyGeral.innerHTML = msg;
+                return;
+            }
+
+            let html = '';
+            despesasDoPeriodo.forEach(despesa => {
+                const statusClass = despesa.status === 'pago' ? 'paid' : 'pending';
+                const statusText = despesa.status === 'pago' ? 'Pago' : 'Pendente';
+                html += `
+                    <tr>
+                        <td>${formatarDataBR(despesa.data)}</td>
+                        <td>${despesa.descricao}</td>
+                        <td>${despesa.categoria}</td>
+                        <td class="value negative">${formatarMoeda(despesa.valor)}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-edit" onclick="abrirEditarDespesa('${despesa.id}')">Editar</button>
+                            <button class="btn btn-danger" onclick="deletarDespesa('${despesa.id}')">Deletar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            tbodyGeral.innerHTML = html;
+        }
+
+        function atualizarTela() {
+            calcularTotais();
+            renderizarReceitas();
+            renderizarDespesas();
+        }
+
+        // ==================== FUNÇÕES FIREBASE - RECEITAS ====================
+        async function adicionarReceita(novaReceita) {
+            try {
+                atualizarStatusSync(true);
+                const docRef = await addDoc(collection(db, "receitas"), novaReceita);
+                novaReceita.id = docRef.id;
+                receitas.push(novaReceita);
+                atualizarTela();
+                mostrarAlerta('Receita adicionada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao adicionar receita:", error);
+                mostrarAlerta('Erro ao salvar receita. Tente novamente.', 'error');
+            }
+        }
+
+        async function carregarReceitas() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "receitas"));
+                receitas = [];
+                querySnapshot.forEach((doc) => {
+                    receitas.push({ id: doc.id, ...doc.data() });
+                });
+                atualizarTela();
+            } catch (error) {
+                console.error("Erro ao carregar receitas:", error);
+                atualizarStatusSync(false);
+            }
+        }
+
+        async function atualizarReceita(id, dados) {
+            try {
+                atualizarStatusSync(true);
+                const receitaRef = doc(db, "receitas", id);
+                await updateDoc(receitaRef, dados);
+                
+                const index = receitas.findIndex(r => r.id === id);
+                if (index !== -1) {
+                    receitas[index] = { ...receitas[index], ...dados };
+                }
+                atualizarTela();
+                mostrarAlerta('Receita atualizada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao atualizar receita:", error);
+                mostrarAlerta('Erro ao atualizar receita. Tente novamente.', 'error');
+            }
+        }
+
+        async function deletarReceitaFirebase(id) {
+            try {
+                atualizarStatusSync(true);
+                await deleteDoc(doc(db, "receitas", id));
+                receitas = receitas.filter(r => r.id !== id);
+                atualizarTela();
+                mostrarAlerta('Receita deletada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao deletar receita:", error);
+                mostrarAlerta('Erro ao deletar receita. Tente novamente.', 'error');
+            }
+        }
+
+        // ==================== FUNÇÕES FIREBASE - DESPESAS ====================
+        async function adicionarDespesa(novaDespesa) {
+            try {
+                atualizarStatusSync(true);
+                const docRef = await addDoc(collection(db, "despesas"), novaDespesa);
+                novaDespesa.id = docRef.id;
+                despesas.push(novaDespesa);
+                atualizarTela();
+                mostrarAlerta('Despesa adicionada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao adicionar despesa:", error);
+                mostrarAlerta('Erro ao salvar despesa. Tente novamente.', 'error');
+            }
+        }
+
+        async function carregarDespesas() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "despesas"));
+                despesas = [];
+                querySnapshot.forEach((doc) => {
+                    despesas.push({ id: doc.id, ...doc.data() });
+                });
+                atualizarTela();
+            } catch (error) {
+                console.error("Erro ao carregar despesas:", error);
+                atualizarStatusSync(false);
+            }
+        }
+
+        async function atualizarDespesa(id, dados) {
+            try {
+                atualizarStatusSync(true);
+                const despesaRef = doc(db, "despesas", id);
+                await updateDoc(despesaRef, dados);
+                
+                const index = despesas.findIndex(d => d.id === id);
+                if (index !== -1) {
+                    despesas[index] = { ...despesas[index], ...dados };
+                }
+                atualizarTela();
+                mostrarAlerta('Despesa atualizada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao atualizar despesa:", error);
+                mostrarAlerta('Erro ao atualizar despesa. Tente novamente.', 'error');
+            }
+        }
+
+        async function deletarDespesaFirebase(id) {
+            try {
+                atualizarStatusSync(true);
+                await deleteDoc(doc(db, "despesas", id));
+                despesas = despesas.filter(d => d.id !== id);
+                atualizarTela();
+                mostrarAlerta('Despesa deletada com sucesso!', 'success');
+            } catch (error) {
+                console.error("Erro ao deletar despesa:", error);
+                mostrarAlerta('Erro ao deletar despesa. Tente novamente.', 'error');
+            }
+        }
+
+        // ==================== FUNÇÕES DE EDIÇÃO ====================
+        window.abrirEditarReceita = function(id) {
+            const receita = receitas.find(r => r.id === id);
+            if (!receita) return;
+
+            editingItem = receita;
+            editingType = 'receita';
+
+            // Modificado: Adiciona seletor de período
+            const conteudo = `
+                <div class="form-group">
+                    <label for="editReceitaData">Data</label>
+                    <input type="date" id="editReceitaData" value="${receita.data}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editReceitaValor">Valor (R$)</label>
+                    <input type="number" id="editReceitaValor" step="0.01" min="0" value="${receita.valor}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editReceitaDescricao">Descrição</label>
+                    <input type="text" id="editReceitaDescricao" value="${receita.descricao}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editReceitaPeriodo">Período</label>
+                    <select id="editReceitaPeriodo" required>
+                        <option value="dia05" ${receita.periodo === 'dia05' ? 'selected' : ''}>Dia 05 (Pagamento)</option>
+                        <option value="dia20" ${receita.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
+                    </select>
+                </div>
+            `;
+
+            abrirModal('Editar Receita', conteudo);
+        };
+
+        window.deletarReceita = function(id) {
+            if (confirm('Tem certeza que deseja deletar esta receita?')) {
+                deletarReceitaFirebase(id);
+            }
+        };
+
+        window.abrirEditarDespesa = function(id) {
+            const despesa = despesas.find(d => d.id === id);
+            if (!despesa) return;
+
+            editingItem = despesa;
+            editingType = 'despesa';
+
+            // Modificado: Adiciona seletor de período
+            const conteudo = `
+                <div class="form-group">
+                    <label for="editDespesaData">Data</label>
+                    <input type="date" id="editDespesaData" value="${despesa.data}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDespesaValor">Valor (R$)</label>
+                    <input type="number" id="editDespesaValor" step="0.01" min="0" value="${despesa.valor}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDespesaCategoria">Categoria</label>
+                    <select id="editDespesaCategoria" required>
+                        <option value="FESTAS" ${despesa.categoria === 'FESTAS' ? 'selected' : ''}>FESTAS</option>
+                        <option value="IFOOD" ${despesa.categoria === 'IFOOD' ? 'selected' : ''}>IFOOD</option>
+                        <option value="LUZ" ${despesa.categoria === 'LUZ' ? 'selected' : ''}>LUZ</option>
+                        <option value="AGUA" ${despesa.categoria === 'AGUA' ? 'selected' : ''}>AGUA</option>
+                        <option value="NET" ${despesa.categoria === 'NET' ? 'selected' : ''}>NET</option>
+                        <option value="ALUGUEL" ${despesa.categoria === 'ALUGUEL' ? 'selected' : ''}>ALUGUEL</option>
+                        <option value="MERCADO" ${despesa.categoria === 'MERCADO' ? 'selected' : ''}>MERCADO</option>
+                        <option value="IMPREVISTO" ${despesa.categoria === 'IMPREVISTO' ? 'selected' : ''}>IMPREVISTO</option>
+                        <option value="GASTOS FIXO" ${despesa.categoria === 'GASTOS FIXO' ? 'selected' : ''}>GASTOS FIXO</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editDespesaStatus">Status</label>
+                    <select id="editDespesaStatus" required>
+                        <option value="pendente" ${despesa.status === 'pendente' ? 'selected' : ''}>Pendente</option>
+                        <option value="pago" ${despesa.status === 'pago' ? 'selected' : ''}>Pago</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editDespesaDescricao">Descrição</label>
+                    <input type="text" id="editDespesaDescricao" value="${despesa.descricao}" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDespesaPeriodo">Período</label>
+                    <select id="editDespesaPeriodo" required>
+                        <option value="dia05" ${despesa.periodo === 'dia05' ? 'selected' : ''}>Dia 05 (Pagamento)</option>
+                        <option value="dia20" ${despesa.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
+                    </select>
+                </div>
+            `;
+
+            abrirModal('Editar Despesa', conteudo);
+        };
+
+        window.deletarDespesa = function(id) {
+            if (confirm('Tem certeza que deseja deletar esta despesa?')) {
+                deletarDespesaFirebase(id);
+            }
+        };
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('monthSelect').addEventListener('change', (e) => {
+            currentMonth = e.target.value;
+            atualizarTela();
+        });
+
+        // Novo: Event listener para o seletor de período
+        document.getElementById('periodoSelect').addEventListener('change', (e) => {
+            currentPeriodo = e.target.value;
+            // Atualiza o valor padrão dos formulários de adição
+            document.getElementById('receitaPeriodo').value = currentPeriodo;
+            document.getElementById('despesaPeriodo').value = currentPeriodo;
+            atualizarTela();
+        });
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                button.classList.add('active');
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        document.getElementById('formReceita').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Modificado: Adiciona 'periodo'
+            const novaReceita = {
+                data: document.getElementById('receitaData').value,
+                descricao: document.getElementById('receitaDescricao').value,
+                valor: parseFloat(document.getElementById('receitaValor').value),
+                periodo: document.getElementById('receitaPeriodo').value,
+                mes: document.getElementById('receitaData').value.slice(0, 7) // Salva o mês baseado na data
+            };
+
+            adicionarReceita(novaReceita);
+            document.getElementById('formReceita').reset();
+            document.getElementById('receitaData').valueAsDate = new Date();
+            document.getElementById('receitaPeriodo').value = currentPeriodo; // Reseta para o período atual
+        });
+
+        document.getElementById('formDespesa').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Modificado: Adiciona 'periodo'
+            const novaDespesa = {
+                data: document.getElementById('despesaData').value,
+                descricao: document.getElementById('despesaDescricao').value,
+                valor: parseFloat(document.getElementById('despesaValor').value),
+                categoria: document.getElementById('despesaCategoria').value,
+                status: document.getElementById('despesaStatus').value,
+                periodo: document.getElementById('despesaPeriodo').value,
+                mes: document.getElementById('despesaData').value.slice(0, 7) // Salva o mês baseado na data
+            };
+
+            adicionarDespesa(novaDespesa);
+            document.getElementById('formDespesa').reset();
+            document.getElementById('despesaData').valueAsDate = new Date();
+            document.getElementById('despesaPeriodo').value = currentPeriodo; // Reseta para o período atual
+        });
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (editingType === 'receita') {
+                // Modificado: Adiciona 'periodo'
+                const dados = {
+                    data: document.getElementById('editReceitaData').value,
+                    descricao: document.getElementById('editReceitaDescricao').value,
+                    valor: parseFloat(document.getElementById('editReceitaValor').value),
+                    periodo: document.getElementById('editReceitaPeriodo').value,
+                    mes: document.getElementById('editReceitaData').value.slice(0, 7)
+                };
+                atualizarReceita(editingItem.id, dados);
+            } else if (editingType === 'despesa') {
+                // Modificado: Adiciona 'periodo'
+                const dados = {
+                    data: document.getElementById('editDespesaData').value,
+                    descricao: document.getElementById('editDespesaDescricao').value,
+                    valor: parseFloat(document.getElementById('editDespesaValor').value),
+                    categoria: document.getElementById('editDespesaCategoria').value,
+                    status: document.getElementById('editDespesaStatus').value,
+                    periodo: document.getElementById('editDespesaPeriodo').value,
+                    mes: document.getElementById('editDespesaData').value.slice(0, 7)
+                };
+                atualizarDespesa(editingItem.id, dados);
+            }
+
+            closeModal();
+        });
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('editModal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // ==================== INICIALIZAÇÃO ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Define valores padrão na carga
+            document.getElementById('receitaData').valueAsDate = new Date();
+            document.getElementById('despesaData').valueAsDate = new Date();
+            
+            document.getElementById('monthSelect').value = currentMonth;
+            document.getElementById('periodoSelect').value = currentPeriodo;
+            
+            document.getElementById('receitaPeriodo').value = currentPeriodo;
+            document.getElementById('despesaPeriodo').value = currentPeriodo;
+
+            // Carregar dados do Firebase
+            carregarReceitas();
+            carregarDespesas();
+        });
+
+        // Monitorar conexão
+        window.addEventListener('online', () => {
+            atualizarStatusSync(true);
+            carregarReceitas();
+            carregarDespesas();
+        });
+
+        window.addEventListener('offline', () => {
+            atualizarStatusSync(false);
+        });
+    </script>
+</body>
+</html>
