@@ -278,18 +278,17 @@
         }
 
         /* Tabelas */
-        /* NOVO: Wrapper da Tabela para rolagem mobile */
+        /* Wrapper da Tabela para rolagem mobile */
         .table-wrapper {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             margin-top: 20px;
-            border-radius: 4px; /* Opcional: para acabamento */
+            border-radius: 4px;
         }
         
         .table {
             width: 100%;
             border-collapse: collapse;
-            /* margin-top: 20px;  REMOVIDO DAQUI e movido para .table-wrapper */
         }
 
         .table thead {
@@ -387,7 +386,6 @@
             /* Ajustes na tabela para mobile */
             .table {
                 font-size: 12px;
-                /* Garante que a tabela tenha pelo menos uma largura mínima para justificar a rolagem */
                 min-width: 600px; 
             }
 
@@ -1072,6 +1070,8 @@
             }
         }
 
+        // ***** CORREÇÃO APLICADA AQUI *****
+        // Eu havia esquecido o '{' depois de 'catch (error)'
         async function carregarDespesas() {
             try {
                 const querySnapshot = await getDocs(collection(db, "despesas"));
@@ -1080,7 +1080,7 @@
                     despesas.push({ id: doc.id, ...doc.data() });
                 });
                 atualizarTela();
-            } catch (error)
+            } catch (error) { // A CHAVE FALTANTE FOI ADICIONADA AQUI
                 console.error("Erro ao carregar despesas:", error);
                 atualizarStatusSync(false);
             }
@@ -1125,7 +1125,6 @@
             editingItem = receita;
             editingType = 'receita';
 
-            // Modificado: Adiciona seletor de período
             const conteudo = `
                 <div class="form-group">
                     <label for="editReceitaData">Data</label>
@@ -1164,7 +1163,6 @@
             editingItem = despesa;
             editingType = 'despesa';
 
-            // Modificado: Adiciona seletor de período
             const conteudo = `
                 <div class="form-group">
                     <label for="editDespesaData">Data</label>
@@ -1223,10 +1221,8 @@
             atualizarTela();
         });
 
-        // Novo: Event listener para o seletor de período
         document.getElementById('periodoSelect').addEventListener('change', (e) => {
             currentPeriodo = e.target.value;
-            // Atualiza o valor padrão dos formulários de adição
             document.getElementById('receitaPeriodo').value = currentPeriodo;
             document.getElementById('despesaPeriodo').value = currentPeriodo;
             atualizarTela();
@@ -1246,25 +1242,23 @@
         document.getElementById('formReceita').addEventListener('submit', (e) => {
             e.preventDefault();
             
-            // Modificado: Adiciona 'periodo'
             const novaReceita = {
                 data: document.getElementById('receitaData').value,
                 descricao: document.getElementById('receitaDescricao').value,
                 valor: parseFloat(document.getElementById('receitaValor').value),
                 periodo: document.getElementById('receitaPeriodo').value,
-                mes: document.getElementById('receitaData').value.slice(0, 7) // Salva o mês baseado na data
+                mes: document.getElementById('receitaData').value.slice(0, 7)
             };
 
             adicionarReceita(novaReceita);
             document.getElementById('formReceita').reset();
             document.getElementById('receitaData').valueAsDate = new Date();
-            document.getElementById('receitaPeriodo').value = currentPeriodo; // Reseta para o período atual
+            document.getElementById('receitaPeriodo').value = currentPeriodo;
         });
 
         document.getElementById('formDespesa').addEventListener('submit', (e) => {
             e.preventDefault();
             
-            // Modificado: Adiciona 'periodo'
             const novaDespesa = {
                 data: document.getElementById('despesaData').value,
                 descricao: document.getElementById('despesaDescricao').value,
@@ -1272,20 +1266,19 @@
                 categoria: document.getElementById('despesaCategoria').value,
                 status: document.getElementById('despesaStatus').value,
                 periodo: document.getElementById('despesaPeriodo').value,
-                mes: document.getElementById('despesaData').value.slice(0, 7) // Salva o mês baseado na data
+                mes: document.getElementById('despesaData').value.slice(0, 7)
             };
 
             adicionarDespesa(novaDespesa);
-            document.getElementById('formDespesa').reset();
+            document.getElementById('formDespesa').reset();.
             document.getElementById('despesaData').valueAsDate = new Date();
-            document.getElementById('despesaPeriodo').value = currentPeriodo; // Reseta para o período atual
+            document.getElementById('despesaPeriodo').value = currentPeriodo;
         });
 
         document.getElementById('editForm').addEventListener('submit', (e) => {
             e.preventDefault();
 
             if (editingType === 'receita') {
-                // Modificado: Adiciona 'periodo'
                 const dados = {
                     data: document.getElementById('editReceitaData').value,
                     descricao: document.getElementById('editReceitaDescricao').value,
@@ -1295,7 +1288,6 @@
                 };
                 atualizarReceita(editingItem.id, dados);
             } else if (editingType === 'despesa') {
-                // Modificado: Adiciona 'periodo'
                 const dados = {
                     data: document.getElementById('editDespesaData').value,
                     descricao: document.getElementById('editDespesaDescricao').value,
@@ -1320,7 +1312,6 @@
 
         // ==================== INICIALIZAÇÃO ====================
         document.addEventListener('DOMContentLoaded', () => {
-            // Define valores padrão na carga
             document.getElementById('receitaData').valueAsDate = new Date();
             document.getElementById('despesaData').valueAsDate = new Date();
             
@@ -1330,7 +1321,6 @@
             document.getElementById('receitaPeriodo').value = currentPeriodo;
             document.getElementById('despesaPeriodo').value = currentPeriodo;
 
-            // Carregar dados do Firebase
             carregarReceitas();
             carregarDespesas();
         });
