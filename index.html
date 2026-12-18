@@ -1,1388 +1,652 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jhow & Mari - Controle Financeiro</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-color: #2ecc71;
-            --secondary-color: #3498db;
-            --danger-color: #e74c3c;
-            --warning-color: #f39c12;
-            --dark-bg: #1a1a1a;
-            --light-bg: #f5f5f5;
-            --text-dark: #2c3e50;
-            --text-light: #ecf0f1;
-            --border-color: #bdc3c7;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--light-bg);
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
-
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .header h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        /* Container Principal */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Seletores de Contexto */
-        .context-selector {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            align-items: center;
-        }
-        
-        .selector-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .context-selector label {
-            font-weight: 600;
-            color: var(--text-dark);
-            font-size: 14px;
-        }
-
-        .context-selector select {
-            padding: 10px 15px;
-            border: 2px solid var(--border-color);
-            border-radius: 5px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: border-color 0.3s;
-            width: 100%;
-        }
-
-        .context-selector select:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        /* Dashboard */
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .card h3 {
-            font-size: 14px;
-            color: #7f8c8d;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .card .value {
-            font-size: 32px;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
-        .card.receitas .value {
-            color: var(--primary-color);
-        }
-
-        .card.despesas .value {
-            color: var(--danger-color);
-        }
-
-        .card.saldo .value {
-            color: var(--secondary-color);
-        }
-
-        /* Abas */
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--border-color);
-            background: white;
-            padding: 0 20px;
-            border-radius: 8px 8px 0 0;
-            flex-wrap: wrap;
-        }
-
-        .tab-button {
-            padding: 15px 20px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-            color: #7f8c8d;
-            transition: all 0.3s;
-            border-bottom: 3px solid transparent;
-            margin-bottom: -2px;
-        }
-
-        .tab-button:hover {
-            color: var(--primary-color);
-        }
-
-        .tab-button.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-        }
-
-        /* Conteúdo das Abas */
-        .tab-content {
-            background: white;
-            padding: 20px;
-            border-radius: 0 8px 8px 8px;
-            display: none;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Formulário */
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid var(--border-color);
-            border-radius: 5px;
-            font-size: 14px;
-            font-family: inherit;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        /* Botões */
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: #27ae60;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.3);
-        }
-
-        .btn-secondary {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background-color: #2980b9;
-        }
-
-        .btn-danger {
-            background-color: var(--danger-color);
-            color: white;
-            padding: 8px 12px;
-            font-size: 12px;
-        }
-
-        .btn-danger:hover {
-            background-color: #c0392b;
-        }
-
-        .btn-edit {
-            background-color: var(--warning-color);
-            color: white;
-            padding: 8px 12px;
-            font-size: 12px;
-        }
-
-        .btn-edit:hover {
-            background-color: #e67e22;
-        }
-
-        /* Tabelas */
-        /* Wrapper da Tabela para rolagem mobile */
-        .table-wrapper {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-top: 20px;
-            border-radius: 4px;
-        }
-        
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table thead {
-            background-color: var(--light-bg);
-        }
-
-        .table th {
-            padding: 12px;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text-dark);
-            border-bottom: 2px solid var(--border-color);
-        }
-
-        .table td {
-            padding: 12px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .table tbody tr:hover {
-            background-color: #f9f9f9;
-        }
-
-        .table .value {
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-
-        .table .value.negative {
-            color: var(--danger-color);
-        }
-
-        .table .status {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .table .status.paid {
-            background-color: #d5f4e6;
-            color: #27ae60;
-        }
-
-        .table .status.pending {
-            background-color: #fdeaa8;
-            color: #f39c12;
-        }
-
-        .table .actions {
-            display: flex;
-            gap: 5px;
-        }
-
-        /* Mensagem Vazia */
-        .empty-message {
-            text-align: center;
-            padding: 40px 20px;
-            color: #7f8c8d;
-        }
-
-        .empty-message p {
-            font-size: 16px;
-            margin-bottom: 10px;
-        }
-
-        /* Responsividade */
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 22px;
-            }
-
-            .context-selector {
-                grid-template-columns: 1fr;
-            }
-
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-
-            .tabs {
-                padding: 0 10px;
-            }
-
-            .tab-button {
-                padding: 12px 15px;
-                font-size: 14px;
-            }
-
-            .tab-content {
-                padding: 15px;
-            }
-
-            /* Ajustes na tabela para mobile */
-            .table {
-                font-size: 12px;
-                min-width: 600px; 
-            }
-
-            .table th,
-            .table td {
-                padding: 8px;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .btn {
-                padding: 10px 15px;
-                font-size: 12px;
-            }
-        }
-
-        /* Loading */
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: var(--primary-color);
-        }
-
-        .spinner {
-            border: 4px solid var(--light-bg);
-            border-top: 4px solid var(--primary-color);
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.4);
-        }
-
-        .modal.active {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-content {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 15px;
-        }
-
-        .modal-header h2 {
-            color: var(--text-dark);
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 28px;
-            cursor: pointer;
-            color: #7f8c8d;
-            transition: color 0.3s;
-        }
-
-        .close-btn:hover {
-            color: var(--danger-color);
-        }
-
-        .modal-footer {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 2px solid var(--border-color);
-        }
-
-        /* Alerta */
-        .alert {
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-            display: none;
-        }
-
-        .alert.active {
-            display: block;
-        }
-
-        .alert.success {
-            background-color: #d5f4e6;
-            color: #27ae60;
-            border-left: 4px solid #27ae60;
-        }
-
-        .alert.error {
-            background-color: #fadbd8;
-            color: #c0392b;
-            border-left: 4px solid #c0392b;
-        }
-
-        .alert.warning {
-            background-color: #fdeaa8;
-            color: #f39c12;
-            border-left: 4px solid #f39c12;
-        }
-
-        .sync-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 10px 15px;
-            background-color: var(--primary-color);
-            color: white;
-            border-radius: 5px;
-            font-size: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        .sync-status.offline {
-            background-color: var(--warning-color);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2ecc71">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jhow & Mari">
+<meta name="robots" content="noindex,nofollow">
+<title>Jhow & Mari - Controle Financeiro</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#f0f3f5; --text:#191919; --muted:#666666; --line:#e4e7ea;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --yellow:#f2a600; --magenta:#ee7fac; --green:#008a17; --violet:#6a4ce2; --red:#ec4647; --gray:#9aa0a6;
+  --pos:#0a7a1f; --neg:#c62828; --warn:#a96a00; --accent:#1f9d55; --accent-ink:#ffffff;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#101214; --surface:#1b1e22; --surface2:#24282d; --text:#efefef; --muted:#9c9c9c; --line:#2d3136;
+    --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --magenta:#e24d8b; --green:#0aac23; --violet:#9887ef; --red:#eb6263; --gray:#6b7178;
+    --pos:#3ddc5a; --neg:#ff7b7c; --warn:#f0b13a; --accent:#2ecc71; --accent-ink:#06210f;
+    --shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#101214; --surface:#1b1e22; --surface2:#24282d; --text:#efefef; --muted:#9c9c9c; --line:#2d3136;
+  --blue:#338ced; --orange:#e76624; --aqua:#00a888; --yellow:#d28e05; --magenta:#e24d8b; --green:#0aac23; --violet:#9887ef; --red:#eb6263; --gray:#6b7178;
+  --pos:#3ddc5a; --neg:#ff7b7c; --warn:#f0b13a; --accent:#2ecc71; --accent-ink:#06210f;
+  --shadow:0 1px 3px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.4;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+/* topo */
+#top{background:linear-gradient(135deg,#2ecc71 0%,#3498db 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 14px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#top .brand{display:flex;align-items:center;justify-content:space-between;font-size:13px;opacity:.95;margin-bottom:6px;font-weight:600;letter-spacing:.2px}
+#top .brand .sync{font-size:11px;font-weight:600;background:rgba(255,255,255,.22);padding:3px 9px;border-radius:999px}
+#top .brand .sync.off{background:rgba(255,170,0,.85);color:#2b1a00}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.monthnav .m{font-size:21px;font-weight:700;text-align:center;flex:1}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;display:grid;place-items:center}
+.iconbtn:active{background:rgba(255,255,255,.35)}
+.periods{display:flex;gap:6px;margin-top:10px;background:rgba(255,255,255,.18);padding:3px;border-radius:12px}
+.periods button{flex:1;padding:9px 4px;border-radius:9px;color:#fff;font-size:13px;font-weight:600;min-height:40px}
+.periods button.on{background:#fff;color:#14532d}
+
+/* cartões */
+.card{background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-top:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.hero{text-align:center;padding:18px 16px}
+.hero .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
+.hero .big{font-size:36px;font-weight:800;margin:2px 0 4px}
+.hero .sub{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.mini .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.mini .val{font-size:20px;font-weight:800;margin-top:2px}
+.mini .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)} .warn{color:var(--warn)}
+.bar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.bar>i.over{background:var(--red)} .bar>i.near{background:var(--yellow)}
+
+/* donut + legenda */
+.donutrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:0 0 150px;margin:0 auto}
+.legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
+.lrow{display:flex;align-items:center;gap:8px;padding:8px 4px;border-radius:10px;font-size:14px;width:100%;text-align:left;min-height:44px}
+.lrow:active{background:var(--surface2)}
+.lrow .dot{width:12px;height:12px;border-radius:4px;flex:0 0 12px}
+.lrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .vl{font-weight:700;font-variant-numeric:tabular-nums}
+.lrow .pc{width:42px;text-align:right;color:var(--muted);font-size:12px}
+
+/* gráfico de barras */
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:9px}
+.readout{margin-top:8px;padding:10px 12px;background:var(--surface2);border-radius:12px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.readout b{font-variant-numeric:tabular-nums}
+.key{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* listas */
+.group{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:16px 4px 6px}
+.list{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left;min-height:60px}
+.row:last-child{border-bottom:none}
+.row:active{background:var(--surface2)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--surface2);flex:0 0 40px}
+.row .mid{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-size:12px;color:var(--muted);margin-top:1px}
+.row .rt{text-align:right}
+.row .v{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:3px}
+.chip.paid{background:rgba(0,138,23,.14);color:var(--pos)}
+.chip.pend{background:rgba(242,166,0,.20);color:var(--warn)}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;font-size:14px}
+
+/* filtros */
+.filters{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.filters input,.filters select{flex:1 1 100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;min-height:44px}
+.pillbar{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.pill{padding:9px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap;min-height:40px}
+.pill.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* navegação */
+#nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:30;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+#nav .in{display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;width:100%;max-width:720px}
+#nav button.tab{padding:9px 2px 8px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+#nav button.tab .e{font-size:21px;line-height:1}
+#nav button.tab.on{color:var(--accent)}
+#fab{width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:34px;font-weight:300;box-shadow:0 4px 14px rgba(0,0,0,.3);margin:-22px auto 0;display:grid;place-items:center;line-height:1}
+#fab:active{transform:scale(.94)}
+
+/* folha (modal) */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet h3{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.sheet .x{width:40px;height:40px;border-radius:50%;background:var(--surface2);font-size:20px}
+.fld{margin-top:12px}
+.fld>label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.fld input[type=text],.fld input[type=date],.fld input[type=number],.fld select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;min-height:48px}
+.fld input:focus,.fld select:focus{outline:2px solid var(--accent);border-color:transparent}
+.fld .money{font-size:28px;font-weight:800;text-align:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1;min-width:76px;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;min-height:46px;text-align:center}
+.seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible+span{outline:2px solid var(--text)}
+.seg.cats label{flex:0 0 calc(33.3% - 4px);min-width:0}
+.seg.cats span{flex-direction:column;gap:1px;font-size:11px;padding:8px 2px}
+.seg.cats span em{font-style:normal;font-size:20px}
+.btn{width:100%;padding:14px;border-radius:14px;font-weight:700;font-size:16px;background:var(--accent);color:var(--accent-ink);margin-top:16px;min-height:50px}
+.btn.sec{background:var(--surface2);color:var(--text)}
+.sheet form>.btn[type=submit]{position:sticky;bottom:-2px;box-shadow:0 -10px 14px 2px var(--surface)}
+.btn.dng{background:transparent;color:var(--neg);border:1.5px solid var(--neg)}
+.btns{display:flex;gap:8px}
+.btns .btn{margin-top:10px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* toast */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;z-index:70;display:none;align-items:center;gap:14px;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#toast.on{display:flex}
+#toast button{color:#7dd3fc;font-weight:700;padding:6px 4px;min-height:36px}
+.banner{background:rgba(242,166,0,.16);border:1px solid var(--yellow);color:var(--text);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.banner button{background:var(--yellow);color:#222;font-weight:700;border-radius:10px;padding:9px 12px;white-space:nowrap;min-height:40px}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+.kv:last-child{border-bottom:none}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.t tr.sel td{background:var(--surface2)}
+table.t tfoot td{font-weight:800;border-bottom:none}
+.hbar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.hbar .n{width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .b{flex:1;height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.hbar .b i{display:block;height:100%;border-radius:99px}
+.hbar .v{width:84px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.sr{position:absolute;left:-9999px}
+@media (min-width:700px){ .donut{width:170px;height:170px;flex-basis:170px} }
+</style>
 </head>
 <body>
-    <!-- Header -->
-    <div class="header">
-        <h1>Jhow & Mari - Controle Financeiro</h1>
-        <p>Gerencie suas finanças de forma simples e eficiente</p>
-    </div>
-
-    <!-- Container Principal -->
-    <div class="container">
-        <!-- Seletores de Mês e Período -->
-        <div class="context-selector">
-            <div class="selector-group">
-                <label for="monthSelect">Selecione o Mês:</label>
-                <select id="monthSelect">
-                    <option value="2025-01">Janeiro 2025</option>
-                    <option value="2025-02">Fevereiro 2025</option>
-                    <option value="2025-03">Março 2025</option>
-                    <option value="2025-04">Abril 2025</option>
-                    <option value="2025-05">Maio 2025</option>
-                    <option value="2025-06">Junho 2025</option>
-                    <option value="2025-07">Julho 2025</option>
-                    <option value="2025-08">Agosto 2025</option>
-                    <option value="2025-09">Setembro 2025</option>
-                    <option value="2025-10">Outubro 2025</option>
-                    <option value="2025-11">Novembro 2025</option>
-                    <option value="2025-12">Dezembro 2025</option>
-                    <!-- Meses de 2026 Adicionados -->
-                    <option value="2026-01">Janeiro 2026</option>
-                    <option value="2026-02">Fevereiro 2026</option>
-                    <option value="2026-03">Março 2026</option>
-                    <option value="2026-04">Abril 2026</option>
-                    <option value="2026-05">Maio 2026</option>
-                    <option value="2026-06">Junho 2026</option>
-                    <option value="2026-07">Julho 2026</option>
-                    <option value="2026-08">Agosto 2026</option>
-                    <option value="2026-09">Setembro 2026</option>
-                    <option value="2026-10">Outubro 2026</option>
-                    <option value="2026-11">Novembro 2026</option>
-                    <option value="2026-12">Dezembro 2026</option>
-                    <!-- Meses de 2024 -->
-                    <option value="2024-01">Janeiro 2024</option>
-                    <option value="2024-02">Fevereiro 2024</option>
-                    <option value="2024-03">Março 2024</option>
-                    <option value="2024-04">Abril 2024</option>
-                    <option value="2024-05">Maio 2024</option>
-                    <option value="2024-06">Junho 2024</option>
-                    <option value="2024-07">Julho 2024</option>
-                    <option value="2024-08">Agosto 2024</option>
-                    <option value="2024-09">Setembro 2024</option>
-                    <option value="2024-10">Outubro 2024</option>
-                    <option value="2024-11">Novembro 2024</option>
-                    <option value="2024-12">Dezembro 2024</option>
-                </select>
-            </div>
-            <div class="selector-group">
-                <label for="periodoSelect">Selecione o Período:</label>
-                <select id="periodoSelect">
-                    <option value="dia05">Dia 05 (Pagamento)</option>
-                    <option value="dia20">Dia 20 (Vale)</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Alerta -->
-        <div id="alert" class="alert"></div>
-
-        <!-- Dashboard -->
-        <div class="dashboard">
-            <div class="card receitas">
-                <h3>Total de Receitas</h3>
-                <div class="value" id="totalReceitas">R$ 0,00</div>
-            </div>
-            <div class="card despesas">
-                <h3>Total de Despesas</h3>
-                <div class="value" id="totalDespesas">R$ 0,00</div>
-            </div>
-            <div class="card saldo">
-                <h3>Saldo Disponível</h3>
-                <div class="value" id="saldoDisponivel">R$ 0,00</div>
-            </div>
-        </div>
-
-        <!-- Abas -->
-        <div class="tabs">
-            <button class="tab-button active" data-tab="visao-geral">Visão Geral</button>
-            <button class="tab-button" data-tab="receitas">Receitas</button>
-            <button class="tab-button" data-tab="despesas">Despesas</button>
-        </div>
-
-        <!-- Conteúdo das Abas -->
-
-        <!-- Aba: Visão Geral -->
-        <div id="visao-geral" class="tab-content active">
-            <h2>Resumo do Mês e Período</h2>
-            
-            <h3 style="margin-top: 20px;">Receitas</h3>
-            <div class="table-wrapper">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Descrição</th>
-                            <th>Valor</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaReceitasGeral">
-                        <tr>
-                            <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h3 style="margin-top: 30px;">Despesas</h3>
-            <div class="table-wrapper">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Descrição</th>
-                            <th>Categoria</th>
-                            <th>Valor</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaDespesasGeral">
-                        <tr>
-                            <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Aba: Receitas -->
-        <div id="receitas" class="tab-content">
-            <h2>Gerenciar Receitas</h2>
-            
-            <div style="background-color: var(--light-bg); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                <h3>Adicionar Nova Receita</h3>
-                <form id="formReceita" style="margin-top: 15px;">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="receitaData">Data</label>
-                            <input type="date" id="receitaData" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="receitaValor">Valor (R$)</label>
-                            <input type="number" id="receitaValor" step="0.01" min="0" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="receitaDescricao">Descrição</label>
-                            <input type="text" id="receitaDescricao" placeholder="Ex: Salário, Venda, etc." required>
-                        </div>
-                        <div class="form-group">
-                            <label for="receitaPeriodo">Período</label>
-                            <select id="receitaPeriodo" required>
-                                <option value="dia05">Dia 05 (Pagamento)</option>
-                                <option value="dia20">Dia 20 (Vale)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Adicionar Receita</button>
-                </form>
-            </div>
-
-            <h3>Receitas do Período</h3>
-            <div class="table-wrapper">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Descrição</th>
-                            <th>Valor</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaReceitas">
-                        <tr>
-                            <td colspan="4" class="empty-message">Nenhuma receita registrada</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Aba: Despesas -->
-        <div id="despesas" class="tab-content">
-            <h2>Gerenciar Despesas</h2>
-            
-            <div style="background-color: var(--light-bg); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                <h3>Adicionar Nova Despesa</h3>
-                <form id="formDespesa" style="margin-top: 15px;">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="despesaData">Data</label>
-                            <input type="date" id="despesaData" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="despesaValor">Valor (R$)</label>
-                            <input type="number" id="despesaValor" step="0.01" min="0" required>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="despesaCategoria">Categoria</label>
-                            <select id="despesaCategoria" required>
-                                <option value="">Selecione uma categoria</option>
-                                <option value="FESTAS">FESTAS</option>
-                                <option value="IFOOD">IFOOD</option>
-                                <option value="LUZ">LUZ</option>
-                                <option value="AGUA">AGUA</option>
-                                <option value="NET">NET</option>
-                                <option value="ALUGUEL">ALUGUEL</option>
-                                <option value="MERCADO">MERCADO</option>
-                                <option value="IMPREVISTO">IMPREVISTO</option>
-                                <option value="GASTOS FIXO">GASTOS FIXO</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="despesaStatus">Status</label>
-                            <select id="despesaStatus" required>
-                                <option value="pendente">Pendente</option>
-                                <option value="pago">Pago</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                         <div class="form-group">
-                            <label for="despesaDescricao">Descrição</label>
-                            <input type="text" id="despesaDescricao" placeholder="Ex: Aluguel, Compras no mercado, etc." required>
-                        </div>
-                        <div class="form-group">
-                            <label for="despesaPeriodo">Período</label>
-                            <select id="despesaPeriodo" required>
-                                <option value="dia05">Dia 05 (Pagamento)</option>
-                                <option value="dia20">Dia 20 (Vale)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Adicionar Despesa</button>
-                </form>
-            </div>
-
-            <h3>Despesas do Período</h3>
-            <div class="table-wrapper">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Descrição</th>
-                            <th>Categoria</th>
-                            <th>Valor</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaDespesas">
-                        <tr>
-                            <td colspan="6" class="empty-message">Nenhuma despesa registrada</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status de Sincronização -->
-    <div id="syncStatus" class="sync-status">✓ Sincronizado</div>
-
-    <!-- Modal de Edição -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="editModalTitle">Editar</h2>
-                <button class="close-btn" onclick="closeModal()">&times;</button>
-            </div>
-            <form id="editForm">
-                <div id="editFormContent"></div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Firebase SDK -->
-    <script type="module">
-        // Import Firebase
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
-
-        // Configuração Firebase
-        const firebaseConfig = {
-            // Suas chaves do Firebase permanecem aqui
-            apiKey: "AIzaSyCHXLScQdDJWtOB9yhb0pIAAcuHN3NhugY",
-            authDomain: "controlgastos-e3e8a.firebaseapp.com",
-            projectId: "controlgastos-e3e8a",
-            storageBucket: "controlgastos-e3e8a.firebasestorage.app",
-            messagingSenderId: "772667398733",
-            appId: "1:772667398733:web:179084a3a55d71e97e9a04"
-        };
-
-        // Inicializar Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // Autenticação anônima
-        signInAnonymously(auth).catch((error) => {
-            console.error("Erro na autenticação:", error);
-        });
-
-        // ==================== VARIÁVEIS GLOBAIS ====================
-        let receitas = [];
-        let despesas = [];
-        let currentMonth = new Date().toISOString().slice(0, 7);
-        let currentPeriodo = 'dia05'; // Define 'dia05' como padrão
-        let editingItem = null;
-        let editingType = null;
-
-        // ==================== FUNÇÕES UTILITÁRIAS ====================
-        function formatarMoeda(valor) {
-            return new Intl.NumberFormat('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-            }).format(valor);
-        }
-
-        function formatarDataBR(dataString) {
-            const [ano, mes, dia] = dataString.split('-');
-            return `${dia}/${mes}/${ano}`;
-        }
-
-        function obterDataAtual() {
-            const hoje = new Date();
-            return hoje.toISOString().split('T')[0];
-        }
-
-        function mostrarAlerta(mensagem, tipo = 'success') {
-            const alertElement = document.getElementById('alert');
-            alertElement.textContent = mensagem;
-            alertElement.className = `alert active ${tipo}`;
-            setTimeout(() => {
-                alertElement.classList.remove('active');
-            }, 3000);
-        }
-
-        function atualizarStatusSync(online = true) {
-            const syncStatus = document.getElementById('syncStatus');
-            if (online) {
-                syncStatus.textContent = '✓ Sincronizado';
-                syncStatus.classList.remove('offline');
-            } else {
-                syncStatus.textContent = '⚠ Offline';
-                syncStatus.classList.add('offline');
-            }
-        }
-
-        // ==================== FUNÇÕES DE MODAL ====================
-        window.abrirModal = function(titulo, conteudo) {
-            document.getElementById('editModalTitle').textContent = titulo;
-            document.getElementById('editFormContent').innerHTML = conteudo;
-            document.getElementById('editModal').classList.add('active');
-        };
-
-        window.closeModal = function() {
-            document.getElementById('editModal').classList.remove('active');
-            editingItem = null;
-            editingType = null;
-        };
-
-        // ==================== FUNÇÕES DE CÁLCULO ====================
-        function calcularTotais() {
-            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
-            const receitasDoPeriodo = receitas.filter(r => {
-                const mesMatch = r.mes === currentMonth;
-                const periodoMatch = (currentPeriodo === 'dia05') 
-                                   ? (r.periodo === 'dia05' || !r.periodo) // Dados 'dia05' E dados antigos (sem período)
-                                   : (r.periodo === 'dia20'); // Apenas dados 'dia20'
-                return mesMatch && periodoMatch;
-            });
-
-            const despesasDoPeriodo = despesas.filter(d => {
-                const mesMatch = d.mes === currentMonth;
-                const periodoMatch = (currentPeriodo === 'dia05') 
-                                   ? (d.periodo === 'dia05' || !d.periodo) // Dados 'dia05' E dados antigos (sem período)
-                                   : (d.periodo === 'dia20'); // Apenas dados 'dia20'
-                return mesMatch && periodoMatch;
-            });
-
-            const totalReceitas = receitasDoPeriodo.reduce((acc, r) => acc + parseFloat(r.valor), 0);
-            const totalDespesas = despesasDoPeriodo.reduce((acc, d) => acc + parseFloat(d.valor), 0);
-            const saldo = totalReceitas - totalDespesas;
-
-            document.getElementById('totalReceitas').textContent = formatarMoeda(totalReceitas);
-            document.getElementById('totalDespesas').textContent = formatarMoeda(totalDespesas);
-            document.getElementById('saldoDisponivel').textContent = formatarMoeda(saldo);
-
-            const saldoElement = document.getElementById('saldoDisponivel');
-            if (saldo < 0) {
-                saldoElement.style.color = 'var(--danger-color)';
-            } else {
-                saldoElement.style.color = 'var(--secondary-color)';
-            }
-        }
-
-        // ==================== FUNÇÕES DE RENDERIZAÇÃO ====================
-        function renderizarReceitas() {
-            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
-            const receitasDoPeriodo = receitas.filter(r => {
-                const mesMatch = r.mes === currentMonth;
-                const periodoMatch = (currentPeriodo === 'dia05') 
-                                   ? (r.periodo === 'dia05' || !r.periodo) 
-                                   : (r.periodo === 'dia20');
-                return mesMatch && periodoMatch;
-            });
-
-            const tbody = document.getElementById('tabelaReceitas');
-            const tbodyGeral = document.getElementById('tabelaReceitasGeral');
-
-            if (receitasDoPeriodo.length === 0) {
-                const msg = '<tr><td colspan="4" class="empty-message">Nenhuma receita registrada para este período</td></tr>';
-                tbody.innerHTML = msg;
-                tbodyGeral.innerHTML = msg;
-                return;
-            }
-
-            let html = '';
-            receitasDoPeriodo.forEach(receita => {
-                html += `
-                    <tr>
-                        <td>${formatarDataBR(receita.data)}</td>
-                        <td>${receita.descricao}</td>
-                        <td class="value">${formatarMoeda(receita.valor)}</td>
-                        <td class="actions">
-                            <button class="btn btn-edit" onclick="abrirEditarReceita('${receita.id}')">Editar</button>
-                            <button class="btn btn-danger" onclick="deletarReceita('${receita.id}')">Deletar</button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = html;
-            tbodyGeral.innerHTML = html;
-        }
-
-        function renderizarDespesas() {
-            // ATUALIZADO: Filtra por mês E período (com fallback para dados antigos)
-            const despesasDoPeriodo = despesas.filter(d => {
-                const mesMatch = d.mes === currentMonth;
-                const periodoMatch = (currentPeriodo === 'dia05') 
-                                   ? (d.periodo === 'dia05' || !d.periodo) 
-                                   : (d.periodo === 'dia20');
-                return mesMatch && periodoMatch;
-            });
-            
-            const tbody = document.getElementById('tabelaDespesas');
-            const tbodyGeral = document.getElementById('tabelaDespesasGeral');
-
-            if (despesasDoPeriodo.length === 0) {
-                const msg = '<tr><td colspan="6" class="empty-message">Nenhuma despesa registrada para este período</td></tr>';
-                tbody.innerHTML = msg;
-                tbodyGeral.innerHTML = msg;
-                return;
-            }
-
-            let html = '';
-            despesasDoPeriodo.forEach(despesa => {
-                const statusClass = despesa.status === 'pago' ? 'paid' : 'pending';
-                const statusText = despesa.status === 'pago' ? 'Pago' : 'Pendente';
-                html += `
-                    <tr>
-                        <td>${formatarDataBR(despesa.data)}</td>
-                        <td>${despesa.descricao}</td>
-                        <td>${despesa.categoria}</td>
-                        <td class="value negative">${formatarMoeda(despesa.valor)}</td>
-                        <td><span class="status ${statusClass}">${statusText}</span></td>
-                        <td class="actions">
-                            <button class="btn btn-edit" onclick="abrirEditarDespesa('${despesa.id}')">Editar</button>
-                            <button class="btn btn-danger" onclick="deletarDespesa('${despesa.id}')">Deletar</button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            tbody.innerHTML = html;
-            tbodyGeral.innerHTML = html;
-        }
-
-        function atualizarTela() {
-            calcularTotais();
-            renderizarReceitas();
-            renderizarDespesas();
-        }
-
-        // ==================== FUNÇÕES FIREBASE - RECEITAS ====================
-        async function adicionarReceita(novaReceita) {
-            try {
-                atualizarStatusSync(true);
-                const docRef = await addDoc(collection(db, "receitas"), novaReceita);
-                novaReceita.id = docRef.id;
-                receitas.push(novaReceita);
-                atualizarTela();
-                mostrarAlerta('Receita adicionada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao adicionar receita:", error);
-                mostrarAlerta('Erro ao salvar receita. Tente novamente.', 'error');
-            }
-        }
-
-        async function carregarReceitas() {
-            try {
-                const querySnapshot = await getDocs(collection(db, "receitas"));
-                receitas = [];
-                querySnapshot.forEach((doc) => {
-                    receitas.push({ id: doc.id, ...doc.data() });
-                });
-                atualizarTela();
-            } catch (error) {
-                console.error("Erro ao carregar receitas:", error);
-                atualizarStatusSync(false);
-            }
-        }
-
-        async function atualizarReceita(id, dados) {
-            try {
-                atualizarStatusSync(true);
-                const receitaRef = doc(db, "receitas", id);
-                await updateDoc(receitaRef, dados);
-                
-                const index = receitas.findIndex(r => r.id === id);
-                if (index !== -1) {
-                    receitas[index] = { ...receitas[index], ...dados };
-                }
-                atualizarTela();
-                mostrarAlerta('Receita atualizada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao atualizar receita:", error);
-                mostrarAlerta('Erro ao atualizar receita. Tente novamente.', 'error');
-            }
-        }
-
-        async function deletarReceitaFirebase(id) {
-            try {
-                atualizarStatusSync(true);
-                await deleteDoc(doc(db, "receitas", id));
-                receitas = receitas.filter(r => r.id !== id);
-                atualizarTela();
-                mostrarAlerta('Receita deletada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao deletar receita:", error);
-                mostrarAlerta('Erro ao deletar receita. Tente novamente.', 'error');
-            }
-        }
-
-        // ==================== FUNÇÕES FIREBASE - DESPESAS ====================
-        async function adicionarDespesa(novaDespesa) {
-            try {
-                atualizarStatusSync(true);
-                const docRef = await addDoc(collection(db, "despesas"), novaDespesa);
-                novaDespesa.id = docRef.id;
-                despesas.push(novaDespesa);
-                atualizarTela();
-                mostrarAlerta('Despesa adicionada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao adicionar despesa:", error);
-                mostrarAlerta('Erro ao salvar despesa. Tente novamente.', 'error');
-            }
-        }
-
-        // ***** CORREÇÃO 1 APLICADA AQUI *****
-        // A chave { foi adicionada após o catch(error)
-        async function carregarDespesas() {
-            try {
-                const querySnapshot = await getDocs(collection(db, "despesas"));
-                despesas = [];
-                querySnapshot.forEach((doc) => {
-                    despesas.push({ id: doc.id, ...doc.data() });
-                });
-                atualizarTela();
-            } catch (error) { // <-- CHAVE ADICIONADA
-                console.error("Erro ao carregar despesas:", error);
-                atualizarStatusSync(false);
-            }
-        }
-
-        async function atualizarDespesa(id, dados) {
-            try {
-                atualizarStatusSync(true);
-                const despesaRef = doc(db, "despesas", id);
-                await updateDoc(despesaRef, dados);
-                
-                const index = despesas.findIndex(d => d.id === id);
-                if (index !== -1) {
-                    despesas[index] = { ...despesas[index], ...dados };
-                }
-                atualizarTela();
-                mostrarAlerta('Despesa atualizada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao atualizar despesa:", error);
-                mostrarAlerta('Erro ao atualizar despesa. Tente novamente.', 'error');
-            }
-        }
-
-        async function deletarDespesaFirebase(id) {
-            try {
-                atualizarStatusSync(true);
-                await deleteDoc(doc(db, "despesas", id));
-                despesas = despesas.filter(d => d.id !== id);
-                atualizarTela();
-                mostrarAlerta('Despesa deletada com sucesso!', 'success');
-            } catch (error) {
-                console.error("Erro ao deletar despesa:", error);
-                mostrarAlerta('Erro ao deletar despesa. Tente novamente.', 'error');
-            }
-        }
-
-        // ==================== FUNÇÕES DE EDIÇÃO ====================
-        window.abrirEditarReceita = function(id) {
-            const receita = receitas.find(r => r.id === id);
-            if (!receita) return;
-
-            editingItem = receita;
-            editingType = 'receita';
-
-            // ATUALIZADO: Lida com dados antigos (sem período)
-            const conteudo = `
-                <div class="form-group">
-                    <label for="editReceitaData">Data</label>
-                    <input type="date" id="editReceitaData" value="${receita.data}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editReceitaValor">Valor (R$)</label>
-                    <input type="number" id="editReceitaValor" step="0.01" min="0" value="${receita.valor}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editReceitaDescricao">Descrição</label>
-                    <input type="text" id="editReceitaDescricao" value="${receita.descricao}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editReceitaPeriodo">Período</label>
-                    <select id="editReceitaPeriodo" required>
-                        <option value="dia05" ${(!receita.periodo || receita.periodo === 'dia05') ? 'selected' : ''}>Dia 05 (Pagamento)</option>
-                        <option value="dia20" ${receita.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
-                    </select>
-                </div>
-            `;
-
-            abrirModal('Editar Receita', conteudo);
-        };
-
-        window.deletarReceita = function(id) {
-            if (confirm('Tem certeza que deseja deletar esta receita?')) {
-                deletarReceitaFirebase(id);
-            }
-        };
-
-        window.abrirEditarDespesa = function(id) {
-            const despesa = despesas.find(d => d.id === id);
-            if (!despesa) return;
-
-            editingItem = despesa;
-            editingType = 'despesa';
-
-            // ATUALIZADO: Lida com dados antigos (sem período)
-            const conteudo = `
-                <div class="form-group">
-                    <label for="editDespesaData">Data</label>
-                    <input type="date" id="editDespesaData" value="${despesa.data}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editDespesaValor">Valor (R$)</label>
-                    <input type="number" id="editDespesaValor" step="0.01" min="0" value="${despesa.valor}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editDespesaCategoria">Categoria</label>
-                    <select id="editDespesaCategoria" required>
-                        <option value="FESTAS" ${despesa.categoria === 'FESTAS' ? 'selected' : ''}>FESTAS</option>
-                        <option value="IFOOD" ${despesa.categoria === 'IFOOD' ? 'selected' : ''}>IFOOD</option>
-                        <option value="LUZ" ${despesa.categoria === 'LUZ' ? 'selected' : ''}>LUZ</option>
-                        <option value="AGUA" ${despesa.categoria === 'AGUA' ? 'selected' : ''}>AGUA</option>
-                        <option value="NET" ${despesa.categoria === 'NET' ? 'selected' : ''}>NET</option>
-                        <option value="ALUGUEL" ${despesa.categoria === 'ALUGUEL' ? 'selected' : ''}>ALUGUEL</option>
-                        <option value="MERCADO" ${despesa.categoria === 'MERCADO' ? 'selected' : ''}>MERCADO</option>
-                        <option value="IMPREVISTO" ${despesa.categoria === 'IMPREVISTO' ? 'selected' : ''}>IMPREVISTO</option>
-                        <option value="GASTOS FIXO" ${despesa.categoria === 'GASTOS FIXO' ? 'selected' : ''}>GASTOS FIXO</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="editDespesaStatus">Status</label>
-                    <select id="editDespesaStatus" required>
-                        <option value="pendente" ${despesa.status === 'pendente' ? 'selected' : ''}>Pendente</option>
-                        <option value="pago" ${despesa.status === 'pago' ? 'selected' : ''}>Pago</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="editDespesaDescricao">Descrição</label>
-                    <input type="text" id="editDespesaDescricao" value="${despesa.descricao}" required>
-                </div>
-                <div class="form-group">
-                    <label for="editDespesaPeriodo">Período</label>
-                    <select id="editDespesaPeriodo" required>
-                        <option value="dia05" ${(!despesa.periodo || despesa.periodo === 'dia05') ? 'selected' : ''}>Dia 05 (Pagamento)</option>
-                        <option value="dia20" ${despesa.periodo === 'dia20' ? 'selected' : ''}>Dia 20 (Vale)</option>
-                    </select>
-                </div>
-            `;
-
-            abrirModal('Editar Despesa', conteudo);
-        };
-
-        window.deletarDespesa = function(id) {
-            if (confirm('Tem certeza que deseja deletar esta despesa?')) {
-                deletarDespesaFirebase(id);
-            }
-        };
-
-        // ==================== EVENT LISTENERS ====================
-        document.getElementById('monthSelect').addEventListener('change', (e) => {
-            currentMonth = e.target.value;
-            atualizarTela();
-        });
-
-        document.getElementById('periodoSelect').addEventListener('change', (e) => {
-            currentPeriodo = e.target.value;
-            document.getElementById('receitaPeriodo').value = currentPeriodo;
-            document.getElementById('despesaPeriodo').value = currentPeriodo;
-            atualizarTela();
-        });
-
-        document.querySelectorAll('.tab-button').forEach(button => {
-            button.addEventListener('click', () => {
-                document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                
-                button.classList.add('active');
-                const tabId = button.getAttribute('data-tab');
-                document.getElementById(tabId).classList.add('active');
-            });
-        });
-
-        document.getElementById('formReceita').addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const novaReceita = {
-                data: document.getElementById('receitaData').value,
-                descricao: document.getElementById('receitaDescricao').value,
-                valor: parseFloat(document.getElementById('receitaValor').value),
-                periodo: document.getElementById('receitaPeriodo').value,
-                mes: document.getElementById('receitaData').value.slice(0, 7)
-            };
-
-            adicionarReceita(novaReceita);
-            document.getElementById('formReceita').reset();
-            document.getElementById('receitaData').valueAsDate = new Date();
-            document.getElementById('receitaPeriodo').value = currentPeriodo;
-        });
-
-        document.getElementById('formDespesa').addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const novaDespesa = {
-                data: document.getElementById('despesaData').value,
-                descricao: document.getElementById('despesaDescricao').value,
-                valor: parseFloat(document.getElementById('despesaValor').value),
-                categoria: document.getElementById('despesaCategoria').value,
-                status: document.getElementById('despesaStatus').value,
-                periodo: document.getElementById('despesaPeriodo').value,
-                mes: document.getElementById('despesaData').value.slice(0, 7)
-            };
-
-            adicionarDespesa(novaDespesa);
-            // ***** CORREÇÃO 2 APLICADA AQUI *****
-            // O ponto final extra foi removido
-            document.getElementById('formDespesa').reset();
-            document.getElementById('despesaData').valueAsDate = new Date();
-            document.getElementById('despesaPeriodo').value = currentPeriodo;
-        });
-
-        document.getElementById('editForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            if (editingType === 'receita') {
-                const dados = {
-                    data: document.getElementById('editReceitaData').value,
-                    descricao: document.getElementById('editReceitaDescricao').value,
-                    valor: parseFloat(document.getElementById('editReceitaValor').value),
-                    periodo: document.getElementById('editReceitaPeriodo').value,
-                    mes: document.getElementById('editReceitaData').value.slice(0, 7)
-                };
-                atualizarReceita(editingItem.id, dados);
-            } else if (editingType === 'despesa') {
-                const dados = {
-                    data: document.getElementById('editDespesaData').value,
-                    descricao: document.getElementById('editDespesaDescricao').value,
-                    valor: parseFloat(document.getElementById('editDespesaValor').value),
-                    categoria: document.getElementById('editDespesaCategoria').value,
-                    status: document.getElementById('editDespesaStatus').value,
-                    periodo: document.getElementById('editDespesaPeriodo').value,
-                    mes: document.getElementById('editDespesaData').value.slice(0, 7)
-                };
-                atualizarDespesa(editingItem.id, dados);
-            }
-
-            closeModal();
-        });
-
-        window.addEventListener('click', (e) => {
-            const modal = document.getElementById('editModal');
-            if (e.target === modal) {
-                closeModal();
-            }
-        });
-
-        // ==================== INICIALIZAÇÃO ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('receitaData').valueAsDate = new Date();
-            document.getElementById('despesaData').valueAsDate = new Date();
-            
-            document.getElementById('monthSelect').value = currentMonth;
-            document.getElementById('periodoSelect').value = currentPeriodo;
-            
-            document.getElementById('receitaPeriodo').value = currentPeriodo;
-            document.getElementById('despesaPeriodo').value = currentPeriodo;
-
-            carregarReceitas();
-            carregarDespesas();
-        });
-
-        // Monitorar conexão
-        window.addEventListener('online', () => {
-            atualizarStatusSync(true);
-            carregarReceitas();
-            carregarDespesas();
-        });
-
-        window.addEventListener('offline', () => {
-            atualizarStatusSync(false);
-        });
-    </script>
+<header id="top"><div class="wrap" id="topin"></div></header>
+<main class="wrap" id="view" aria-live="polite"></main>
+<nav id="nav"><div class="in" id="navin"></div></nav>
+<div id="sheetWrap"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   Jhow & Mari - Controle Financeiro (v2)
+   - Mesmo banco (Firebase Firestore) e mesmas coleções da versão anterior:
+     "receitas" e "despesas". Nada é apagado ou migrado automaticamente.
+   - Novas coleções (só criadas quando você usar): "recorrentes", "orcamentos".
+   - Ao abrir, o app SÓ LÊ. Só grava quando você toca em salvar/editar/apagar.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCHXLScQdDJWtOB9yhb0pIAAcuHN3NhugY",
+  authDomain: "controlgastos-e3e8a.firebaseapp.com",
+  projectId: "controlgastos-e3e8a",
+  storageBucket: "controlgastos-e3e8a.firebasestorage.app",
+  messagingSenderId: "772667398733",
+  appId: "1:772667398733:web:179084a3a55d71e97e9a04"
+};
+const FB = "https://www.gstatic.com/firebasejs/10.7.0/";
+const COL = { receita: 'receitas', despesa: 'despesas', recorrente: 'recorrentes', orcamento: 'orcamentos' };
+
+/* ---------- utilidades ---------- */
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MES3 = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = n => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(n) || 0);
+const pad = n => String(n).padStart(2, '0');
+const ymNow = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const mLabel = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
+const addMonths = (ym, n) => { let [y, m] = ym.split('-').map(Number); const t = (y * 12 + (m - 1)) + n; return Math.floor(t / 12) + '-' + pad((t % 12) + 1); };
+const lastDay = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const fmtDia = iso => { const [y, m, d] = iso.split('-'); return d + '/' + m; };
+const fmtData = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y; };
+const kfmt = n => { n = Math.abs(n); return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',') + 'k' : String(Math.round(n)); };
+const sum = (l, f = x => x.valor) => l.reduce((a, x) => a + f(x), 0);
+const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const parseMoney = s => { s = String(s).trim().replace(/[R$\s]/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s); };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+
+/* ---------- categorias ---------- */
+// A cor acompanha a categoria (nunca o ranking). Só 8 têm cor própria; as demais usam cinza + emoji.
+const CAT = {
+  'MERCADO': ['🛒', 'blue'], 'ALUGUEL': ['🏠', 'orange'], 'AGUA': ['💧', 'aqua'], 'LUZ': ['💡', 'yellow'],
+  'IFOOD': ['🍔', 'magenta'], 'NET': ['📶', 'violet'], 'GASTOS FIXO': ['📌', 'green'], 'IMPREVISTO': ['⚠️', 'red'], 'IMPREVISTOS': ['⚠️', 'red'],
+  'FESTAS': ['🎉', 'gray'], 'SAUDE': ['🩺', 'gray'], 'TRANSPORTE': ['🚗', 'gray'], 'LAZER': ['🎬', 'gray'], 'EDUCACAO': ['📚', 'gray'], 'ASSINATURAS': ['🔁', 'gray'], 'OUTROS': ['🧾', 'gray'], 'RECEITA': ['💰', 'green']
+};
+const CAT_PADRAO = ['MERCADO', 'ALUGUEL', 'GASTOS FIXO', 'LUZ', 'AGUA', 'NET', 'IFOOD', 'SAUDE', 'TRANSPORTE', 'LAZER', 'FESTAS', 'EDUCACAO', 'ASSINATURAS', 'IMPREVISTO', 'OUTROS'];
+const catIco = c => (CAT[c] || ['🧾'])[0];
+const catColor = c => 'var(--' + ((CAT[c] || [0, 'gray'])[1]) + ')';
+const catNome = c => { const n = { AGUA: 'ÁGUA', SAUDE: 'SAÚDE', EDUCACAO: 'EDUCAÇÃO' }[c]; return n || c; };
+
+/* ---------- camada de dados ---------- */
+async function makeBackend(onErr) {
+  if (window.__MOCK_BACKEND__) return window.__MOCK_BACKEND__;
+  const appM = await import(FB + 'firebase-app.js');
+  const fs = await import(FB + 'firebase-firestore.js');
+  const app = appM.initializeApp(FIREBASE_CONFIG);
+  let db;
+  try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+  catch (e) { db = fs.getFirestore(app); }
+  return {
+    subscribe(col, cb) {
+      return fs.onSnapshot(fs.collection(db, col), snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() })), snap.metadata.fromCache), err => onErr(err));
+    },
+    async add(col, data) { const r = await fs.addDoc(fs.collection(db, col), data); return r.id; },
+    update(col, id, data) { return fs.updateDoc(fs.doc(db, col, id), data); },
+    remove(col, id) { return fs.deleteDoc(fs.doc(db, col, id)); },
+    set(col, id, data) { return fs.setDoc(fs.doc(db, col, id), data); },
+    async setIfMissing(col, id, data) { const ref = fs.doc(db, col, id); const s = await fs.getDoc(ref); if (s.exists()) return false; await fs.setDoc(ref, data); return true; }
+  };
+}
+
+/* ---------- estado ---------- */
+const S = {
+  tab: 'inicio', month: ymNow(), period: 'todos', year: new Date().getFullYear(),
+  q: '', fTipo: 'todos', fStatus: 'todos', fCat: 'todos',
+  raw: { receita: [], despesa: [], recorrente: [], orcamento: [] }, loaded: {}, cache: false, online: navigator.onLine, error: null,
+  selDash: null, selYear: null
+};
+let B = null, lastDeleted = null, toastTimer = null;
+
+const norm = (r, tipo) => {
+  const data = r.data || '';
+  return {
+    ...r, tipo, data, valor: Number(r.valor) || 0, mes: r.mes || data.slice(0, 7),
+    periodo: r.periodo || 'dia05', descricao: r.descricao || '', status: tipo === 'despesa' ? (r.status || 'pago') : 'pago',
+    categoria: tipo === 'despesa' ? (r.categoria || 'OUTROS') : 'RECEITA'
+  };
+};
+const allTx = () => [...S.raw.receita.map(r => norm(r, 'receita')), ...S.raw.despesa.map(r => norm(r, 'despesa'))];
+const inScope = (r, month, period) => r.mes === month && (period === 'todos' || r.periodo === period);
+const catsEmUso = () => [...new Set([...CAT_PADRAO, ...S.raw.despesa.map(d => d.categoria).filter(Boolean)])];
+
+/* ---------- gráficos (SVG) ---------- */
+function donut(items, total) {
+  const R = 42, C = 2 * Math.PI * R, gap = items.length > 1 ? 1.6 : 0; let off = 0;
+  const segs = items.map(it => {
+    const len = it.v / total * C, dash = Math.max(len - gap, 0.6);
+    const s = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${it.color}" stroke-width="17" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;
+    off += len; return s;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Despesas por categoria"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="17"/>${segs}
+    <text x="60" y="56" text-anchor="middle" style="fill:var(--muted);font-size:8px">Total</text>
+    <text x="60" y="69" text-anchor="middle" style="fill:var(--text);font-size:11px;font-weight:800">${esc(brl(total))}</text></svg>`;
+}
+function rbar(x, y, w, h, r) { // base reta (ancorada na linha), topo arredondado
+  if (h <= 0) return ''; r = Math.min(r, h, w / 2);
+  return `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
+}
+function bars(series, sel, id) {
+  const W = 340, H = 168, L = 30, T = 8, Bm = 22, pw = W - L - 4, ph = H - T - Bm, n = series.length;
+  let mx = Math.max(1, ...series.flatMap(s => [s.rec, s.des]));
+  const step = Math.pow(10, Math.floor(Math.log10(mx))); mx = Math.ceil(mx / step) * step;
+  const y = v => T + ph * (1 - v / mx), gw = pw / n, bw = Math.min(16, gw * 0.34);
+  let g = '';
+  [0, 0.5, 1].forEach(f => { const yy = T + ph * (1 - f); g += `<line x1="${L}" x2="${W - 4}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end">${kfmt(mx * f)}</text>`; });
+  series.forEach((s, i) => {
+    const cx = L + gw * i + gw / 2;
+    if (i === sel) g += `<rect x="${L + gw * i + 1}" y="${T}" width="${gw - 2}" height="${ph}" rx="6" fill="var(--surface2)"/>`;
+    g += `<path d="${rbar(cx - bw - 1, y(s.rec), bw, y(0) - y(s.rec), 4)}" fill="var(--blue)"/>`;
+    g += `<path d="${rbar(cx + 1, y(s.des), bw, y(0) - y(s.des), 4)}" fill="var(--orange)"/>`;
+    g += `<text x="${cx}" y="${H - 7}" text-anchor="middle" ${i === sel ? 'style="fill:var(--text);font-weight:700"' : ''}>${esc(s.label)}</text>`;
+    g += `<rect data-act="pick" data-id="${id}" data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
+  });
+  const s = series[sel] || series[series.length - 1];
+  const saldo = s.rec - s.des;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Receitas e despesas por mês">${g}</svg>
+  <div class="key"><span><i style="background:var(--blue)"></i>Receitas</span><span><i style="background:var(--orange)"></i>Despesas</span></div>
+  <div class="readout"><b>${esc(s.full)}</b><span>Receitas <b>${brl(s.rec)}</b></span><span>Despesas <b>${brl(s.des)}</b></span><span>Saldo <b class="${saldo < 0 ? 'neg' : 'pos'}">${brl(saldo)}</b></span></div>`;
+}
+
+/* ---------- cabeçalho / navegação ---------- */
+function renderTop() {
+  const st = S.online && !S.error ? (S.cache ? 'Sincronizando…' : '✓ Sincronizado') : 'Sem conexão';
+  const off = !(S.online && !S.error);
+  let body = '';
+  if (S.tab === 'inicio' || S.tab === 'lanc') {
+    body = `<div class="monthnav"><button class="iconbtn" data-act="mprev" aria-label="Mês anterior">‹</button><div class="m">${mLabel(S.month)}</div><button class="iconbtn" data-act="mnext" aria-label="Próximo mês">›</button></div>
+    <div class="periods" role="group" aria-label="Período">${[['todos', 'Mês todo'], ['dia05', 'Dia 05'], ['dia20', 'Dia 20']].map(([v, l]) => `<button data-act="period" data-v="${v}" class="${S.period === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  } else if (S.tab === 'rel') {
+    body = `<div class="monthnav"><button class="iconbtn" data-act="yprev" aria-label="Ano anterior">‹</button><div class="m">${S.year}</div><button class="iconbtn" data-act="ynext" aria-label="Próximo ano">›</button></div>`;
+  } else { body = `<div class="monthnav"><div class="m">Mais opções</div></div>`; }
+  $('#topin').innerHTML = `<div class="brand"><span>Jhow &amp; Mari</span><span class="sync ${off ? 'off' : ''}">${st}</span></div>${body}`;
+  $('#navin').innerHTML = [['inicio', '🏠', 'Início'], ['lanc', '🧾', 'Lançamentos'], null, ['rel', '📊', 'Relatórios'], ['mais', '⚙️', 'Mais']]
+    .map(t => t ? `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}"><span class="e">${t[1]}</span>${t[2]}</button>` : `<button id="fab" data-act="new" aria-label="Novo lançamento">+</button>`).join('');
+}
+
+/* ---------- telas ---------- */
+function viewInicio() {
+  const tx = allTx(), cur = tx.filter(r => inScope(r, S.month, S.period)), prev = tx.filter(r => inScope(r, addMonths(S.month, -1), S.period));
+  const rec = sum(cur.filter(r => r.tipo === 'receita')), desL = cur.filter(r => r.tipo === 'despesa'), des = sum(desL), saldo = rec - des;
+  const pend = desL.filter(r => r.status === 'pendente'), pendV = sum(pend), pagoV = des - pendV, caixa = rec - pagoV;
+  const desPrev = sum(prev.filter(r => r.tipo === 'despesa')), recPrev = sum(prev.filter(r => r.tipo === 'receita'));
+  const pct = rec > 0 ? Math.round(des / rec * 100) : (des > 0 ? 100 : 0);
+  let out = '';
+  if (!S.loaded.receita || !S.loaded.despesa) out += `<div class="empty">Carregando seus dados…</div>`;
+  const lb = lsGet('jm_lastBackup'), dias = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
+  if (S.loaded.receita && S.loaded.despesa && (dias === null || dias > 30)) out += `<div class="banner"><span>${dias === null ? 'Você ainda não fez backup nesta versão.' : 'Último backup há ' + dias + ' dias.'}</span><button data-act="backup">Fazer backup</button></div>`;
+  out += `<section class="card hero"><div class="lbl">Saldo em caixa ${S.period === 'todos' ? 'do mês' : 'do período'}</div><div class="big ${caixa < 0 ? 'neg' : 'pos'}">${brl(caixa)}</div>
+    <div class="sub">Entrou <b>${brl(rec)}</b> · já pago <b>${brl(pagoV)}</b></div>
+    ${pend.length ? `<div class="readout" style="margin-top:10px;justify-content:center"><span>Depois de pagar as ${pend.length} conta${pend.length > 1 ? 's' : ''} pendente${pend.length > 1 ? 's' : ''} (${brl(pendV)}) sobra <b class="${saldo < 0 ? 'neg' : 'pos'}">${brl(saldo)}</b></span></div>` : `<div class="sub pos" style="margin-top:6px">✓ Todas as contas do período estão pagas</div>`}
+    <div class="bar" aria-hidden="true"><i class="${pct > 100 ? 'over' : pct > 85 ? 'near' : ''}" style="width:${Math.min(pct, 100)}%"></i></div>
+    <div class="sub" style="margin-top:6px">${rec > 0 ? `Gastos (pagos + pendentes): <b>${pct}%</b> do que entrou` : 'Nenhuma receita neste período'}</div></section>`;
+  const dRec = recPrev ? Math.round((rec - recPrev) / recPrev * 100) : null, dDes = desPrev ? Math.round((des - desPrev) / desPrev * 100) : null;
+  out += `<div class="grid2"><div class="mini"><div class="lbl">Receitas</div><div class="val pos">${brl(rec)}</div><div class="sub">${dRec === null ? 'sem mês anterior' : (dRec >= 0 ? '▲ ' : '▼ ') + Math.abs(dRec) + '% vs mês anterior'}</div></div>
+    <div class="mini"><div class="lbl">Despesas</div><div class="val neg">${brl(des)}</div><div class="sub">${dDes === null ? 'sem mês anterior' : (dDes > 0 ? '▲ ' : '▼ ') + Math.abs(dDes) + '% vs mês anterior'}</div></div></div>`;
+  out += `<div class="mini" style="margin-top:12px"><div class="lbl">Contas a pagar</div><div class="val ${pend.length ? 'warn' : 'pos'}">${pend.length ? brl(pendV) : 'Tudo pago ✓'}</div><div class="sub">${pend.length ? pend.length + (pend.length > 1 ? ' contas pendentes' : ' conta pendente') : 'Nenhuma pendência neste período'}</div></div>`;
+  if (pend.length) {
+    out += `<div class="group">Próximas contas</div><div class="list">${pend.sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5).map(rowHTML).join('')}</div>`;
+  }
+  // categorias
+  const byCat = {}; desL.forEach(d => byCat[d.categoria] = (byCat[d.categoria] || 0) + d.valor);
+  const items = Object.entries(byCat).map(([c, v]) => ({ c, v, color: catColor(c) })).sort((a, b) => b.v - a.v);
+  out += `<section class="card"><h2>Para onde foi o dinheiro</h2>`;
+  if (!items.length) out += `<div class="empty">Sem despesas neste período</div>`;
+  else out += `<div class="donutrow">${donut(items, des)}<div class="legend">${items.map(it => `<button class="lrow" data-act="catfilter" data-v="${esc(it.c)}"><span class="dot" style="background:${it.color}"></span><span class="nm">${catIco(it.c)} ${esc(catNome(it.c))}</span><span class="vl">${brl(it.v)}</span><span class="pc">${Math.round(it.v / des * 100)}%</span></button>`).join('')}</div></div><div class="hint">Toque numa categoria para ver os lançamentos dela.</div>`;
+  out += `</section>`;
+  // orçamentos
+  const orc = S.raw.orcamento.filter(o => o.limite > 0);
+  if (orc.length) {
+    out += `<section class="card"><h2>Orçamento do mês</h2>` + orc.map(o => {
+      const gasto = sum(tx.filter(r => r.tipo === 'despesa' && r.mes === S.month && r.categoria === o.categoria)), p = Math.round(gasto / o.limite * 100);
+      return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${catIco(o.categoria)} ${esc(catNome(o.categoria))}</span><span><b>${brl(gasto)}</b> <span class="muted">/ ${brl(o.limite)}</span></span></div>
+      <div class="bar"><i class="${p > 100 ? 'over' : p >= 80 ? 'near' : ''}" style="width:${Math.min(p, 100)}%"></i></div>
+      <div class="hint ${p > 100 ? 'neg' : p >= 80 ? 'warn' : ''}">${p > 100 ? '⚠️ Passou ' + brl(gasto - o.limite) + ' do limite' : p >= 80 ? '⚠️ ' + p + '% do limite usado' : p + '% usado · restam ' + brl(o.limite - gasto)}</div></div>`;
+    }).join('') + `</section>`;
+  }
+  // 6 meses
+  const ser = []; for (let i = 5; i >= 0; i--) { const m = addMonths(S.month, -i); const l = tx.filter(r => inScope(r, m, S.period)); ser.push({ label: MES3[+m.slice(5) - 1], full: mLabel(m), rec: sum(l.filter(r => r.tipo === 'receita')), des: sum(l.filter(r => r.tipo === 'despesa')) }); }
+  const sel = S.selDash === null ? ser.length - 1 : Math.min(S.selDash, ser.length - 1);
+  out += `<section class="card"><h2>Últimos 6 meses</h2>${bars(ser, sel, 'dash')}</section>`;
+  const maior = [...desL].sort((a, b) => b.valor - a.valor).slice(0, 3);
+  if (maior.length) out += `<div class="group">Maiores gastos</div><div class="list">${maior.map(rowHTML).join('')}</div>`;
+  return out;
+}
+
+function rowHTML(r) {
+  const d = r.tipo === 'despesa';
+  return `<div class="row" data-act="edit" data-t="${r.tipo}" data-id="${esc(r.id)}" role="button" tabindex="0">
+    <div class="ico" style="${d ? '' : 'background:rgba(0,138,23,.14)'}">${catIco(r.categoria)}</div>
+    <div class="mid"><div class="t">${esc(r.descricao)}</div><div class="s">${fmtDia(r.data || '0000-00-00')} · ${d ? esc(catNome(r.categoria)) : 'Receita'} · ${r.periodo === 'dia20' ? 'Dia 20' : 'Dia 05'}</div></div>
+    <div class="rt"><div class="v ${d ? 'neg' : 'pos'}">${d ? '−' : '+'}${brl(r.valor)}</div>${d ? `<button class="chip ${r.status === 'pago' ? 'paid' : 'pend'}" data-act="togglepay" data-id="${esc(r.id)}" aria-label="Alternar pago/pendente">${r.status === 'pago' ? '✓ Pago' : '● Pendente'}</button>` : ''}</div></div>`;
+}
+
+function viewLanc() {
+  let l = allTx().filter(r => inScope(r, S.month, S.period));
+  if (S.fTipo !== 'todos') l = l.filter(r => r.tipo === S.fTipo);
+  if (S.fStatus !== 'todos') l = l.filter(r => r.tipo === 'despesa' && r.status === S.fStatus);
+  if (S.fCat !== 'todos') l = l.filter(r => r.categoria === S.fCat);
+  if (S.q.trim()) { const q = S.q.trim().toLowerCase(); l = l.filter(r => r.descricao.toLowerCase().includes(q) || catNome(r.categoria).toLowerCase().includes(q)); }
+  l.sort((a, b) => b.data.localeCompare(a.data));
+  const rec = sum(l.filter(r => r.tipo === 'receita')), des = sum(l.filter(r => r.tipo === 'despesa'));
+  let out = `<div class="filters"><input type="text" id="q" placeholder="🔎 Buscar lançamento" value="${esc(S.q)}" autocomplete="off"><select id="fCat" aria-label="Categoria"><option value="todos">Todas as categorias</option>${catsEmUso().map(c => `<option value="${esc(c)}" ${S.fCat === c ? 'selected' : ''}>${catIco(c)} ${esc(catNome(c))}</option>`).join('')}</select></div>
+  <div class="pillbar">${[['todos', 'todos', 'Tudo'], ['receita', 'todos', 'Receitas'], ['despesa', 'todos', 'Despesas'], ['despesa', 'pendente', 'A pagar'], ['despesa', 'pago', 'Pagas']].map(([t, s, lb]) => `<button class="pill ${S.fTipo === t && S.fStatus === s ? 'on' : ''}" data-act="pill" data-t="${t}" data-s="${s}">${lb}</button>`).join('')}</div>
+  <div class="readout" style="margin-top:12px"><span>${l.length} lançamento${l.length === 1 ? '' : 's'}</span><span>Entrou <b class="pos">${brl(rec)}</b></span><span>Saiu <b class="neg">${brl(des)}</b></span></div>`;
+  if (!l.length) return out + `<div class="empty">Nenhum lançamento aqui.<br>Toque no <b>+</b> para adicionar.</div>`;
+  const days = {}; l.forEach(r => (days[r.data] = days[r.data] || []).push(r));
+  Object.keys(days).sort().reverse().forEach(d => { out += `<div class="group">${fmtData(d)}</div><div class="list">${days[d].map(rowHTML).join('')}</div>`; });
+  return out;
+}
+
+function viewRel() {
+  const tx = allTx(), y = S.year, months = [];
+  for (let m = 1; m <= 12; m++) { const ym = y + '-' + pad(m), l = tx.filter(r => r.mes === ym); months.push({ ym, label: MES3[m - 1], full: mLabel(ym), rec: sum(l.filter(r => r.tipo === 'receita')), des: sum(l.filter(r => r.tipo === 'despesa')) }); }
+  const sel = S.selYear === null ? (y === new Date().getFullYear() ? new Date().getMonth() : 11) : S.selYear;
+  const tr = sum(months, m => m.rec), td = sum(months, m => m.des);
+  let out = `<section class="card"><h2>Receitas × despesas em ${y}</h2>${bars(months, sel, 'year')}</section>`;
+  out += `<section class="card"><h2>Tabela do ano</h2><div style="overflow-x:auto"><table class="t"><thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Saldo</th></tr></thead><tbody>${months.map((m, i) => `<tr class="${i === sel ? 'sel' : ''}"><td>${m.label}</td><td>${brl(m.rec)}</td><td>${brl(m.des)}</td><td class="${m.rec - m.des < 0 ? 'neg' : 'pos'}">${brl(m.rec - m.des)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${brl(tr)}</td><td>${brl(td)}</td><td class="${tr - td < 0 ? 'neg' : 'pos'}">${brl(tr - td)}</td></tr></tfoot></table></div>
+  <button class="btn sec" data-act="csv">⬇️ Baixar ${y} em planilha (CSV)</button></section>`;
+  const byCat = {}; tx.filter(r => r.tipo === 'despesa' && r.mes.startsWith(String(y))).forEach(d => byCat[d.categoria] = (byCat[d.categoria] || 0) + d.valor);
+  const it = Object.entries(byCat).sort((a, b) => b[1] - a[1]), mx = it.length ? it[0][1] : 1;
+  out += `<section class="card"><h2>Gastos por categoria em ${y}</h2>${it.length ? it.map(([c, v]) => `<div class="hbar"><span class="n">${catIco(c)} ${esc(catNome(c))}</span><span class="b"><i style="width:${v / mx * 100}%;background:${catColor(c)}"></i></span><span class="v">${brl(v)}</span></div>`).join('') : '<div class="empty">Sem despesas neste ano</div>'}</section>`;
+  return out;
+}
+
+function viewMais() {
+  const rc = S.raw.recorrente, orc = S.raw.orcamento, tema = lsGet('jm_tema') || 'auto';
+  let out = `<section class="card"><h2>🔁 Contas fixas que se repetem</h2><div class="hint" style="margin:-4px 0 8px">Cadastre aluguel, celular, internet… e gere o mês inteiro com um toque.</div>`;
+  out += rc.length ? `<div class="list" style="box-shadow:none;border:1px solid var(--line)">${rc.map(r => `<div class="row" data-act="editrec" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="ico">${catIco(r.categoria)}</div><div class="mid"><div class="t">${esc(r.descricao)}</div><div class="s">Todo dia ${r.dia} · ${r.tipo === 'receita' ? 'Receita' : esc(catNome(r.categoria))}</div></div><div class="rt"><div class="v ${r.tipo === 'receita' ? 'pos' : 'neg'}">${brl(r.valor)}</div></div></div>`).join('')}</div>` : `<div class="empty" style="padding:12px">Nenhuma conta fixa cadastrada</div>`;
+  out += `<div class="btns"><button class="btn sec" data-act="newrec">+ Nova conta fixa</button>${rc.length ? `<button class="btn" data-act="genrec">Gerar ${MES3[+S.month.slice(5) - 1]}/${S.month.slice(2, 4)}</button>` : ''}</div></section>`;
+  out += `<section class="card"><h2>🎯 Limites por categoria</h2><div class="hint" style="margin:-4px 0 8px">Defina quanto pode gastar por mês em cada categoria. O Início avisa quando chegar perto.</div>`;
+  out += orc.length ? orc.map(o => `<button class="lrow" data-act="editorc" data-v="${esc(o.id)}"><span class="nm">${catIco(o.categoria)} ${esc(catNome(o.categoria))}</span><span class="vl">${brl(o.limite)}</span></button>`).join('') : `<div class="empty" style="padding:12px">Nenhum limite definido</div>`;
+  out += `<button class="btn sec" data-act="neworc">+ Definir limite</button></section>`;
+  const lb = lsGet('jm_lastBackup');
+  out += `<section class="card"><h2>🛟 Backup e segurança dos dados</h2><div class="hint" style="margin:-4px 0 8px">Último backup: <b>${lb ? new Date(lb).toLocaleDateString('pt-BR') : 'nunca'}</b>. Guarde o arquivo no Drive ou no WhatsApp.</div>
+  <button class="btn" data-act="backup">⬇️ Baixar backup completo (JSON)</button>
+  <button class="btn sec" data-act="importar">⬆️ Restaurar de um backup</button><input type="file" id="fileImp" accept="application/json,.json" style="display:none">
+  <div class="hint">Restaurar só adiciona o que estiver faltando. Nada que já existe é sobrescrito ou apagado.</div></section>`;
+  const prob = checkData();
+  out += `<section class="card"><h2>🔍 Verificar dados</h2>${prob.length ? `<div class="hint warn" style="margin-bottom:6px">${prob.length} registro(s) com informação incompleta:</div>${prob.map(p => `<div class="kv"><span>${esc(p.txt)}</span><button class="pill" data-act="fix" data-t="${p.tipo}" data-id="${esc(p.id)}">Corrigir</button></div>`).join('')}` : `<div class="hint pos">✓ Todos os lançamentos estão consistentes.</div>`}</section>`;
+  out += `<section class="card"><h2>ℹ️ Sobre</h2><div class="kv"><span>Banco de dados</span><b>${esc(FIREBASE_CONFIG.projectId)}</b></div><div class="kv"><span>Despesas carregadas</span><b>${S.raw.despesa.length}</b></div><div class="kv"><span>Receitas carregadas</span><b>${S.raw.receita.length}</b></div>
+  <div class="kv"><span>Aparência</span><button class="pill" data-act="tema">${tema === 'auto' ? 'Automática' : tema === 'light' ? 'Clara' : 'Escura'}</button></div>
+  <div class="hint">Dica: no celular, abra o menu do navegador e escolha <b>"Adicionar à tela inicial"</b> para usar como aplicativo.</div></section>`;
+  return out;
+}
+function checkData() {
+  const p = [];
+  S.raw.despesa.forEach(r => { if (!r.periodo) p.push({ tipo: 'despesa', id: r.id, txt: `${r.descricao || 'Despesa'} (${fmtData(r.data)}): sem período` }); if (r.data && r.mes && r.data.slice(0, 7) !== r.mes) p.push({ tipo: 'despesa', id: r.id, txt: `${r.descricao}: data ${fmtData(r.data)} mas mês ${r.mes}` }); });
+  S.raw.receita.forEach(r => { if (!r.periodo) p.push({ tipo: 'receita', id: r.id, txt: `${r.descricao || 'Receita'} (${fmtData(r.data)}): sem período` }); if (r.data && r.mes && r.data.slice(0, 7) !== r.mes) p.push({ tipo: 'receita', id: r.id, txt: `${r.descricao}: data ${fmtData(r.data)} mas mês ${r.mes}` }); });
+  return p;
+}
+
+function render() {
+  renderTop();
+  const v = { inicio: viewInicio, lanc: viewLanc, rel: viewRel, mais: viewMais }[S.tab]();
+  const keep = document.activeElement && document.activeElement.id === 'q' ? document.activeElement.selectionStart : null;
+  $('#view').innerHTML = v;
+  if (keep !== null) { const q = $('#q'); q.focus(); q.setSelectionRange(keep, keep); }
+}
+
+/* ---------- folhas (formulários) ---------- */
+function sheet(html) { $('#sheetWrap').innerHTML = `<div class="overlay" data-act="closeov"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`; const f = $('#sheetWrap input[type=text],#sheetWrap input[inputmode]'); }
+function closeSheet() { $('#sheetWrap').innerHTML = ''; }
+const radios = (name, opts, cur, cls = '') => `<div class="seg ${cls}">${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${esc(v)}" ${String(cur) === String(v) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+const catRadios = (cur, name = 'categoria') => radios(name, catsEmUso().map(c => [c, `<em>${catIco(c)}</em>${esc(catNome(c))}`]), cur, 'cats');
+const val = n => { const e = $('#sheetWrap [name="' + n + '"]:checked'); return e ? e.value : ''; };
+
+function openTx(tipo, item) {
+  const edit = !!item, it = item || { data: todayISO(), periodo: S.period === 'dia20' ? 'dia20' : 'dia05', status: 'pago', categoria: 'MERCADO', valor: '', descricao: '' };
+  const isD = tipo === 'despesa';
+  sheet(`<h3><span>${edit ? 'Editar' : 'Novo'} lançamento</span><button class="x" data-act="close" aria-label="Fechar">✕</button></h3>
+  <form id="fTx" data-t="${tipo}" data-id="${edit ? esc(item.id) : ''}" novalidate>
+  ${edit ? '' : `<div class="fld">${radios('tipo', [['despesa', '💸 Despesa'], ['receita', '💰 Receita']], tipo)}</div>`}
+  <div class="fld"><label for="fv">Valor</label><input class="money" id="fv" type="text" inputmode="decimal" placeholder="0,00" value="${it.valor !== '' ? String(it.valor).replace('.', ',') : ''}" autocomplete="off"></div>
+  <div class="fld"><label for="fd">Descrição</label><input id="fd" type="text" placeholder="${isD ? 'Ex: Mercado, Luz, Uber…' : 'Ex: Salário, Venda…'}" value="${esc(it.descricao)}" autocomplete="off"></div>
+  <div class="fld"><label for="fdt">Data</label><input id="fdt" type="date" value="${esc(it.data)}"></div>
+  <div class="fld" id="fCatWrap" style="${isD ? '' : 'display:none'}"><label>Categoria</label>${catRadios(it.categoria)}</div>
+  <div class="fld"><label>Período</label>${radios('periodo', [['dia05', 'Dia 05 (Pagamento)'], ['dia20', 'Dia 20 (Vale)']], it.periodo)}</div>
+  <div class="fld" id="fStWrap" style="${isD ? '' : 'display:none'}"><label>Situação</label>${radios('status', [['pago', '✓ Pago'], ['pendente', '● Pendente']], it.status)}</div>
+  ${edit ? '' : `<div class="fld"><label for="frep">Repetir / parcelar</label><select id="frep"><option value="1">Não repetir</option>${[2, 3, 4, 5, 6, 8, 10, 12, 18, 24].map(n => `<option value="${n}">Todo mês, ${n} vezes</option>`).join('')}</select><div class="hint">Cria os lançamentos dos meses seguintes, com (1/6), (2/6)…</div></div>`}
+  <button class="btn" type="submit">Salvar</button>
+  ${edit ? `<div class="btns"><button class="btn sec" type="button" data-act="dup">Duplicar</button><button class="btn dng" type="button" data-act="del">Apagar</button></div>` : ''}
+  </form>`);
+  setTimeout(() => { const e = $('#fv'); if (e && !edit) e.focus(); }, 60);
+}
+function spreadDate(iso, i) { if (!i) return iso; const [y, m, d] = iso.split('-').map(Number), ym = addMonths(y + '-' + pad(m), i); return ym + '-' + pad(Math.min(d, lastDay(ym))); }
+
+async function saveTx(form) {
+  const edit = !!form.dataset.id, tipo = edit ? form.dataset.t : (val('tipo') || 'despesa');
+  const valor = parseMoney($('#fv').value), desc = $('#fd').value.trim(), data = $('#fdt').value;
+  if (!(valor > 0)) { toast('Informe um valor maior que zero'); $('#fv').focus(); return; }
+  if (!data) { toast('Informe a data'); return; }
+  const cat = val('categoria') || 'OUTROS';
+  const base = { descricao: desc || (tipo === 'despesa' ? catNome(cat) : 'Receita'), valor: Math.round(valor * 100) / 100, periodo: val('periodo') || 'dia05', data, mes: data.slice(0, 7) };
+  if (tipo === 'despesa') { base.categoria = cat; base.status = val('status') || 'pago'; }
+  try {
+    if (edit) { B.update(COL[tipo], form.dataset.id, base).catch(onWriteErr); }
+    else {
+      const n = parseInt($('#frep').value) || 1;
+      for (let i = 0; i < n; i++) {
+        const d = spreadDate(data, i), rec = { ...base, data: d, mes: d.slice(0, 7) };
+        if (n > 1) { rec.descricao = base.descricao + ` (${i + 1}/${n})`; if (tipo === 'despesa' && i > 0) rec.status = 'pendente'; }
+        B.add(COL[tipo], rec).catch(onWriteErr);
+      }
+      if (n > 1) toast(n + ' lançamentos criados');
+      else toast('Lançamento salvo ✓');
+    }
+  } catch (e) { onWriteErr(e); return; }
+  S.month = base.mes; // leva você ao mês do lançamento
+  closeSheet(); render();
+}
+function findTx(tipo, id) { return S.raw[tipo].find(r => r.id === id); }
+function delTx(tipo, id) {
+  const r = findTx(tipo, id); if (!r) return; const { id: _i, ...data } = r;
+  lastDeleted = { col: COL[tipo], id, data };
+  B.remove(COL[tipo], id).catch(onWriteErr); closeSheet();
+  toast('Lançamento apagado', 'Desfazer', () => { if (lastDeleted) { B.set(lastDeleted.col, lastDeleted.id, lastDeleted.data).catch(onWriteErr); lastDeleted = null; toast('Restaurado ✓'); } }, 7000);
+}
+
+/* contas fixas */
+function openRec(item) {
+  const edit = !!item, it = item || { tipo: 'despesa', descricao: '', valor: '', categoria: 'ALUGUEL', dia: 5, periodo: 'dia05' };
+  sheet(`<h3><span>${edit ? 'Editar' : 'Nova'} conta fixa</span><button class="x" data-act="close" aria-label="Fechar">✕</button></h3>
+  <form id="fRec" data-id="${edit ? esc(item.id) : ''}" novalidate>
+  <div class="fld">${radios('tipo', [['despesa', '💸 Despesa'], ['receita', '💰 Receita']], it.tipo)}</div>
+  <div class="fld"><label for="rv">Valor</label><input class="money" id="rv" type="text" inputmode="decimal" placeholder="0,00" value="${it.valor !== '' ? String(it.valor).replace('.', ',') : ''}" autocomplete="off"></div>
+  <div class="fld"><label for="rd">Descrição</label><input id="rd" type="text" value="${esc(it.descricao)}" placeholder="Ex: Aluguel" autocomplete="off"></div>
+  <div class="fld"><label for="rdia">Dia do mês</label><input id="rdia" type="number" min="1" max="31" value="${it.dia}"></div>
+  <div class="fld"><label>Categoria (despesas)</label>${catRadios(it.categoria)}</div>
+  <div class="fld"><label>Período</label>${radios('periodo', [['dia05', 'Dia 05'], ['dia20', 'Dia 20']], it.periodo)}</div>
+  <button class="btn" type="submit">Salvar</button>${edit ? `<button class="btn dng" type="button" data-act="delrec" data-id="${esc(item.id)}">Apagar conta fixa</button>` : ''}</form>`);
+}
+async function saveRec(form) {
+  const valor = parseMoney($('#rv').value), desc = $('#rd').value.trim(), dia = Math.min(31, Math.max(1, parseInt($('#rdia').value) || 1));
+  if (!(valor > 0) || !desc) { toast('Preencha valor e descrição'); return; }
+  const rec = { tipo: val('tipo') || 'despesa', descricao: desc, valor: Math.round(valor * 100) / 100, categoria: val('categoria') || 'OUTROS', dia, periodo: val('periodo') || 'dia05', ativo: true };
+  if (form.dataset.id) B.update(COL.recorrente, form.dataset.id, rec).catch(onWriteErr); else B.add(COL.recorrente, rec).catch(onWriteErr);
+  closeSheet(); toast('Conta fixa salva ✓');
+}
+function genRec() {
+  const ym = S.month; let n = 0;
+  S.raw.recorrente.filter(r => r.ativo !== false).forEach(r => {
+    const ja = [...S.raw.receita, ...S.raw.despesa].some(x => x.recorrenteId === r.id && x.mes === ym); if (ja) return;
+    const data = ym + '-' + pad(Math.min(r.dia, lastDay(ym)));
+    const rec = { descricao: r.descricao, valor: r.valor, periodo: r.periodo, data, mes: ym, recorrenteId: r.id };
+    if (r.tipo === 'despesa') { rec.categoria = r.categoria; rec.status = 'pendente'; }
+    B.add(COL[r.tipo === 'receita' ? 'receita' : 'despesa'], rec).catch(onWriteErr); n++;
+  });
+  toast(n ? n + ' lançamento(s) de ' + mLabel(ym) + ' criados ✓' : 'Este mês já está completo ✓');
+}
+
+/* limites */
+function openOrc(id) {
+  const o = id ? S.raw.orcamento.find(x => x.id === id) : null;
+  sheet(`<h3><span>${o ? 'Editar' : 'Novo'} limite</span><button class="x" data-act="close" aria-label="Fechar">✕</button></h3><form id="fOrc" novalidate>
+  <div class="fld"><label>Categoria</label>${catRadios(o ? o.categoria : 'MERCADO')}</div>
+  <div class="fld"><label for="ol">Limite por mês</label><input class="money" id="ol" type="text" inputmode="decimal" placeholder="0,00" value="${o ? String(o.limite).replace('.', ',') : ''}" autocomplete="off"></div>
+  <button class="btn" type="submit">Salvar</button>${o ? `<button class="btn dng" type="button" data-act="delorc" data-id="${esc(o.id)}">Remover limite</button>` : ''}</form>`);
+}
+
+/* backup / importação / csv */
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+function doBackup() {
+  const out = { app: 'jhow-mari', versao: 2, geradoEm: new Date().toISOString(), projeto: FIREBASE_CONFIG.projectId };
+  Object.entries(COL).forEach(([k, c]) => out[c] = S.raw[k]);
+  download('backup-jhow-mari-' + todayISO() + '.json', JSON.stringify(out, null, 1), 'application/json');
+  lsSet('jm_lastBackup', new Date().toISOString()); toast('Backup baixado ✓ (' + (S.raw.despesa.length + S.raw.receita.length) + ' lançamentos)'); render();
+}
+async function doImport(file) {
+  try {
+    const j = JSON.parse(await file.text()); let add = 0, skip = 0;
+    for (const [k, c] of Object.entries(COL)) for (const r of (j[c] || [])) { const { id, ...d } = r; if (!id) continue; (await B.setIfMissing(c, id, d)) ? add++ : skip++; }
+    toast(`Restauração: ${add} adicionados, ${skip} já existiam`, null, null, 6000);
+  } catch (e) { toast('Arquivo inválido: ' + e.message, null, null, 5000); }
+}
+function doCsv() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = allTx().filter(r => r.mes.startsWith(String(S.year))).sort((a, b) => a.data.localeCompare(b.data));
+  const csv = '\ufeff' + ['Data;Tipo;Descrição;Categoria;Valor;Situação;Período', ...rows.map(r => [fmtData(r.data), r.tipo === 'receita' ? 'Receita' : 'Despesa', q(r.descricao), r.tipo === 'despesa' ? q(catNome(r.categoria)) : '', String(r.valor).replace('.', ','), r.tipo === 'despesa' ? (r.status === 'pago' ? 'Pago' : 'Pendente') : 'Recebido', r.periodo === 'dia20' ? 'Dia 20' : 'Dia 05'].join(';'))].join('\n');
+  download('jhow-mari-' + S.year + '.csv', csv, 'text/csv;charset=utf-8'); toast('Planilha de ' + S.year + ' baixada ✓');
+}
+
+/* ---------- toast / erros ---------- */
+function toast(msg, act, fn, ms = 3200) {
+  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button id="tact">${esc(act)}</button>` : ''}`; t.classList.add('on');
+  if (act) $('#tact').onclick = () => { t.classList.remove('on'); fn && fn(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+function onWriteErr(e) { console.error(e); toast('Não consegui salvar. Confira a conexão e tente de novo.', null, null, 5000); }
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'closeov') { if (e.target === el) closeSheet(); return; }
+  if (a === 'togglepay') { e.stopPropagation(); const r = findTx('despesa', el.dataset.id); if (r) B.update(COL.despesa, r.id, { status: (r.status || 'pago') === 'pago' ? 'pendente' : 'pago' }).catch(onWriteErr); return; }
+  switch (a) {
+    case 'tab': S.tab = el.dataset.v; window.scrollTo(0, 0); render(); break;
+    case 'mprev': S.month = addMonths(S.month, -1); S.selDash = null; render(); break;
+    case 'mnext': S.month = addMonths(S.month, 1); S.selDash = null; render(); break;
+    case 'yprev': S.year--; S.selYear = null; render(); break;
+    case 'ynext': S.year++; S.selYear = null; render(); break;
+    case 'period': S.period = el.dataset.v; render(); break;
+    case 'new': openTx('despesa'); break;
+    case 'edit': { const t = el.dataset.t, r = findTx(t, el.dataset.id); if (r) openTx(t, norm(r, t)); break; }
+    case 'close': closeSheet(); break;
+    case 'del': { const f = $('#fTx'); if (confirm('Apagar este lançamento?')) delTx(f.dataset.t, f.dataset.id); break; }
+    case 'dup': { const f = $('#fTx'), r = findTx(f.dataset.t, f.dataset.id); if (r) { const n = norm(r, f.dataset.t); delete n.id; n.data = todayISO(); openTx(f.dataset.t, null); setTimeout(() => { $('#fv').value = String(n.valor).replace('.', ','); $('#fd').value = n.descricao; }, 0); } break; }
+    case 'pill': S.fTipo = el.dataset.t; S.fStatus = el.dataset.s; render(); break;
+    case 'catfilter': S.fCat = el.dataset.v; S.fTipo = 'despesa'; S.fStatus = 'todos'; S.tab = 'lanc'; window.scrollTo(0, 0); render(); break;
+    case 'pick': { const i = +el.dataset.i; if (el.dataset.id === 'dash') S.selDash = i; else S.selYear = i; const y = window.scrollY; render(); window.scrollTo(0, y); break; }
+    case 'newrec': openRec(); break;
+    case 'editrec': openRec(S.raw.recorrente.find(r => r.id === el.dataset.id)); break;
+    case 'delrec': if (confirm('Apagar esta conta fixa? (Os lançamentos já gerados continuam.)')) { B.remove(COL.recorrente, el.dataset.id).catch(onWriteErr); closeSheet(); toast('Conta fixa apagada'); } break;
+    case 'genrec': genRec(); break;
+    case 'neworc': openOrc(); break;
+    case 'editorc': openOrc(el.dataset.v); break;
+    case 'delorc': B.remove(COL.orcamento, el.dataset.id).catch(onWriteErr); closeSheet(); toast('Limite removido'); break;
+    case 'backup': doBackup(); break;
+    case 'importar': $('#fileImp').click(); break;
+    case 'csv': doCsv(); break;
+    case 'tema': { const c = lsGet('jm_tema') || 'auto', n = { auto: 'light', light: 'dark', dark: 'auto' }[c]; lsSet('jm_tema', n); applyTheme(); render(); break; }
+    case 'fix': { const r = findTx(el.dataset.t, el.dataset.id); if (r) { const d = {}; if (!r.periodo) d.periodo = 'dia05'; if (r.data) d.mes = r.data.slice(0, 7); B.update(COL[el.dataset.t], r.id, d).catch(onWriteErr); toast('Corrigido ✓'); } break; }
+  }
+});
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'fTx') saveTx(f); else if (f.id === 'fRec') saveRec(f); else if (f.id === 'fOrc') { const v = parseMoney($('#ol').value), c = val('categoria'); if (!(v > 0)) { toast('Informe o limite'); return; } B.set(COL.orcamento, slug(c), { categoria: c, limite: Math.round(v * 100) / 100 }).catch(onWriteErr); closeSheet(); toast('Limite salvo ✓'); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'tipo' && $('#fTx')) { const d = t.value === 'despesa'; $('#fCatWrap').style.display = d ? '' : 'none'; $('#fStWrap').style.display = d ? '' : 'none'; }
+  if (t.id === 'fCat') { S.fCat = t.value; render(); }
+  if (t.id === 'fileImp' && t.files[0]) doImport(t.files[0]);
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row[role=button]')) { e.preventDefault(); e.target.click(); } });
+window.addEventListener('online', () => { S.online = true; render(); }); window.addEventListener('offline', () => { S.online = false; render(); });
+
+/* ---------- tema, ícone e instalação como app ---------- */
+function applyTheme() { const t = lsGet('jm_tema') || 'auto'; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+function setupPWA() {
+  try {
+    const mk = sz => { const c = document.createElement('canvas'); c.width = c.height = sz; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, sz, sz); g.addColorStop(0, '#2ecc71'); g.addColorStop(1, '#3498db'); x.fillStyle = g; x.fillRect(0, 0, sz, sz); x.fillStyle = '#fff'; x.font = `800 ${sz * .46}px Segoe UI,Arial,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('J&M', sz / 2, sz / 2 + sz * .02); return c.toDataURL('image/png'); };
+    const i192 = mk(192), i512 = mk(512);
+    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = i192; document.head.appendChild(l);
+    const m = { name: 'Jhow & Mari - Controle Financeiro', short_name: 'Jhow & Mari', start_url: location.pathname, display: 'standalone', background_color: '#101214', theme_color: '#2ecc71', icons: [{ src: i192, sizes: '192x192', type: 'image/png' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+    const k = document.createElement('link'); k.rel = 'manifest'; k.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })); document.head.appendChild(k);
+  } catch (e) { }
+}
+
+/* ---------- início ---------- */
+(async function init() {
+  applyTheme(); setupPWA(); render();
+  try {
+    B = await makeBackend(err => { S.error = err; console.error(err); render(); });
+    Object.keys(COL).forEach(k => B.subscribe(COL[k], (docs, fromCache) => { S.raw[k] = docs; S.loaded[k] = true; S.cache = !!fromCache && !S.online; S.error = null; render(); }));
+  } catch (e) { S.error = e; render(); $('#view').insertAdjacentHTML('afterbegin', `<div class="banner"><span>Não consegui conectar ao banco de dados. Seus dados estão salvos; tente recarregar.</span></div>`); console.error(e); }
+})();
+</script>
 </body>
 </html>
